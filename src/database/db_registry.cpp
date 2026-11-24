@@ -57,7 +57,7 @@
 #define POOLSIZE_TECHSET          2048
 #define POOLSIZE_TECHSET_MOD 3072 // mod: capacity for bo1_mod_zones; in use only with it on the command line (DB_InitXAssets)
 //#define POOLSIZE_IMAGE             4224
-#define POOLSIZE_IMAGE            4608
+#define POOLSIZE_IMAGE            8192 // port: two common zones (common_mp + common_zombie) on zombie levels
 #define POOLSIZE_IMAGE_MOD 8192 // mod: capacity for bo1_mod_zones; in use only with it on the command line (DB_InitXAssets). L62: 7168 ran out with Kino + temple coast moon pentagon cosmodrome (client); keep STREAM_MAX_IMAGE_PARTS_MOD equal
 #define POOLSIZE_SOUND            32
 #define POOLSIZE_SOUND_MOD 48 // mod: capacity for bo1_mod_zones; in use only with it on the command line (DB_InitXAssets)
@@ -76,14 +76,14 @@
 //#define POOLSIZE_MENUFILE          128
 #define POOLSIZE_MENUFILE          164
 //#define POOLSIZE_MENU              850
-#define POOLSIZE_MENU              1024
+#define POOLSIZE_MENU              1280 // port: two common zones
 #define POOLSIZE_LOCALIZE          16384 // zombies: MP and SP 10240; bo1_zombies holds both code zone sets: MP 8535 (en_code_pre_gfx_mp 68, en_code_post_gfx_mp 8184, en_patch_mp 283) + SP 6538 (en_code_post_gfx 6222, en_patch 316) + Five 329 (en_common_zombie 321, en_zombie_pentagon 8) = 15402
 #define POOLSIZE_WEAPON            2048
 #define POOLSIZE_WEAPONDEF         0
 #define POOLSIZE_WEAPONVARIANT     0
 #define POOLSIZE_SNDDRIVERGLOBALS  1
 //#define POOLSIZE_FX                450
-#define POOLSIZE_FX               500
+#define POOLSIZE_FX               1400 // port: this build loads common_mp + common_zombie on zombie levels (retail: 450)
 #define POOLSIZE_FX_MOD 1600 // mod: capacity for bo1_mod_zones; in use only with it on the command line (DB_InitXAssets). L60: 800 ran out with a client and temple+coast+moon on Five ("Exceeded limit of 800 'fx' assets"; a dedicated server loads no fx)
 #define POOLSIZE_IMPACTFX         4
 #define POOLSIZE_IMPACTFX_MOD 8 // mod: capacity for bo1_mod_zones; in use only with it on the command line (DB_InitXAssets)
@@ -93,10 +93,10 @@
 #define POOLSIZE_MPHEAD            0
 #define POOLSIZE_CHARACTER         0
 #define POOLSIZE_XMODELALIAS       0
-#define POOLSIZE_RAWFILE          1024
+#define POOLSIZE_RAWFILE          2048 // port: two common zones
 #define POOLSIZE_RAWFILE_MOD 2048 // mod: capacity for bo1_mod_zones; in use only with it on the command line (DB_InitXAssets)
 //#define POOLSIZE_STRINGTABLE       256
-#define POOLSIZE_STRINGTABLE      576
+#define POOLSIZE_STRINGTABLE      768 // port: two common zones
 #define POOLSIZE_STRINGTABLE_MOD 768 // mod: capacity for bo1_mod_zones; in use only with it on the command line (DB_InitXAssets)
 #define POOLSIZE_PACKINDEX         16
 #define POOLSIZE_XGLOBALS          1
