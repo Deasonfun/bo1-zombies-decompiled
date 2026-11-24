@@ -15,14 +15,18 @@ an SDL2 + Vulkan platform layer and a closed source tree).
 - Configures and builds with: `i686-w64-mingw32-g{cc,++}`, Ninja, `-DCMAKE_SYSTEM_NAME=Windows`,
   `-DDXSDK_DIR=/usr` (the DXSDK include dir is unused for headers mingw already has).
 
-Current error count after those fixes: **23,003 → 10,422** (750 translation units).
+Error count trajectory (750 translation units): **23,003 → 10,422 → 6,417**.
+
+- `src/universal/assertive.h`: `iassert` is now variadic (`iassert(expression, ...)`). The decompiled call
+  sites use the four-argument debug form `iassert(cond, "file", line, "expr")`, which a one-argument macro
+  rejects; release builds expand it to nothing either way. That single change removed ~4,000 errors.
 
 ## Remaining walls, by size
 
 | count | error | cause / plan |
 |---|---|---|
-| 3,012 | `macro "iassert" passed 4 arguments, but takes just 1` | the decompiled `iassert` is variadic in intent; rewrite the macro to `#define iassert(...)` form |
-| 1,085 | `expected ...` in DemonWare headers | `__declspec`/`__intN` leftovers in nested types; audit each header |
+| ~~3,012~~ | ~~`iassert` passed 4 arguments~~ | **fixed** — macro is variadic now |
+| 1,080 | `expected ';' at end of member declaration` | unknown type in a member declaration — usually `__declspec`-wrapped or a decompiled pseudo-type |
 | 990 | `expected ',' or '...' before 'flags'` | MSVC-only default-argument or `__intN` in signatures |
 | 510 | `XAPOBase.h: No such file` | **DirectX SDK only** (XAudio2 XAPO). Needs the real header or the XAudio2 DSP path stubbed |
 | 510 | `bo1_msvc_compat.h: No such file` | fixed by the in-tree `compat/` include dir (this branch) |
