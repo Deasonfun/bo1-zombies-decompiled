@@ -13,11 +13,13 @@ set(DW_DIR  "${CMAKE_CURRENT_SOURCE_DIR}/DemonWare")
 include(cmake_files.cmake)
 
 # phys_gjk.cpp specific flag (experimental)
+if(MSVC)
 set_source_files_properties(
     "${SRC_DIR}/physics/phys_gjk.cpp"
     PROPERTIES
     COMPILE_OPTIONS "/arch:IA32"
 )
+endif()
 
 # ----- Preprocessor Defines -----
 # Common to both Debug and Release
@@ -58,8 +60,16 @@ target_link_directories(BO1Zombies PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src/steam
 target_link_directories(BO1Zombies PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src/binklib")
 target_link_directories(BO1Zombies PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src/nvapi")
 
-set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /MT  /O2 /MP /W3 ${MSVC_WARNING_DISABLES} /permissive")
-set(CMAKE_CXX_FLAGS_DEBUG   "${CMAKE_CXX_FLAGS_DEBUG} /MTd /Od /MP /W3 ${MSVC_WARNING_DISABLES} /permissive")
+if(MSVC)
+    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /MT  /O2 /MP /W3 ${MSVC_WARNING_DISABLES} /permissive")
+else()
+    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O2")
+endif()
+if(MSVC)
+    set(CMAKE_CXX_FLAGS_DEBUG   "${CMAKE_CXX_FLAGS_DEBUG} /MTd /Od /MP /W3 ${MSVC_WARNING_DISABLES} /permissive")
+else()
+    set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -g -O0")
+endif()
 
 if (MSVC AND WIN32 AND NOT MSVC_VERSION VERSION_LESS 142)
     target_link_options(BO1Zombies PRIVATE $<$<CONFIG:Debug>:/INCREMENTAL>)
@@ -125,5 +135,15 @@ add_custom_target(copy_base_data ALL
 # Keep the build machine's folder out of the binary: source paths in asserts are trimmed to the project and the
 # PDB is referenced by file name only.
 file(TO_NATIVE_PATH "${CMAKE_CURRENT_SOURCE_DIR}" BO1_SOURCE_DIR_NATIVE)
-target_compile_options(BO1Zombies PRIVATE "/d1trimfile:${BO1_SOURCE_DIR_NATIVE}")
+if(MSVC)
+    target_compile_options(BO1Zombies PRIVATE "/d1trimfile:${BO1_SOURCE_DIR_NATIVE}")
+else()
+    # mingw/GCC cross-build (branch linux-mingw): MSVC keyword shim + the headers the
+    # decompiled code expects to find case-insensitively (see tools/linux/make-header-shims.sh)
+    target_include_directories(BO1Zombies PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/compat"
+        "$ENV{BO1_HEADER_SHIMS}")
+    target_compile_options(BO1Zombies PRIVATE
+        -include bo1_msvc_compat.h -fpermissive -w -std=gnu++20)
+endif()
 target_link_options(BO1Zombies PRIVATE "/PDBALTPATH:%_PDB%")
