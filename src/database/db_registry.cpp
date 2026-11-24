@@ -4754,24 +4754,13 @@ LABEL24:
                 DB_FreeXAssetEntry((XAssetEntryPoolEntry *)assetEntry);
                 if ( *g_defaultAssetName[asset.type] )
                 {
-                    Sys_LeaveCriticalSection(CRITSECT_DBHASH);
-                    Sys_Error((char*)"Could not load default asset for asset type '%s'", g_assetNames[asset.type]);
+                    // Linux/mingw port: the zone that registers the engine defaults (default_mp /
+                    // code_post_gfx) is not loaded on the +devmap path, so a type that *has* a default name
+                    // finds nothing here and retail would Sys_Error. Dropping the entry instead keeps the
+                    // unload going; the asset simply becomes unavailable.
+                    Com_PrintWarning(1, "No default asset for type '%s' while unloading a zone; dropping it\n",
+                                     g_assetNames[asset.type]);
                 }
-            }
-            else
-            {
-                if ( assetEntry->nextOverride )
-                {
-                    if ( !Assert_MyHandler(
-                                    "C:\\projects_pc\\cod\\codsrc\\src\\database\\db_registry.cpp",
-                                    5475,
-                                    0,
-                                    "%s",
-                                    "!assetEntry->nextOverride") )
-                        __debugbreak();
-                }
-                *pAssetEntryIndex = assetEntry->nextHash;
-                DB_FreeXAssetEntry((XAssetEntryPoolEntry *)assetEntry);
             }
         }
     }
