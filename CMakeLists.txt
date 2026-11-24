@@ -138,6 +138,18 @@ else()
         user32 gdi32 ole32 oleaut32 advapi32 shell32 shlwapi
         version psapi comctl32 imm32 crypt32 secur32 iphlpapi dbghelp
     )
+    # Import libraries generated from the real 32-bit DLLs (see tools/linux/make-import-libs.sh):
+    #   libsteam_api.a  <- the retail steam_api.dll
+    #   libxaudio2_8.a  <- Wine/Proton's xaudio2_8.dll (XAudio2Create alias for the @12 stdcall name)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/compat/lib/libsteam_api.a")
+        target_link_libraries(BO1Zombies PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/compat/lib/libsteam_api.a")
+    endif()
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/compat/lib/libxaudio2_8.a")
+        target_link_libraries(BO1Zombies PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/compat/lib/libxaudio2_8.a")
+    endif()
+    # mingw ships versioned D3DX9 import libs; the engine needs CompileShader/SaveSurfaceToFile.
+    target_link_libraries(BO1Zombies PUBLIC d3dx9)
+
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/binklib/binkw32.lib")
         target_link_libraries(BO1Zombies PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src/binklib/binkw32.lib")
     endif()

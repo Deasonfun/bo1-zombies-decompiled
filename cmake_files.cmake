@@ -2968,6 +2968,8 @@ set(TL_PHYSICS_FILES
 # ======================================================================
 
 add_executable(${BIN_NAME}
+	# Linux/mingw-only shims for SDK symbols (Steam interface accessors, libvpx); empty on MSVC.
+	${CMAKE_CURRENT_SOURCE_DIR}/compat/bo1_linux_stubs.cpp
 	${DW_DEMONWAREROOT_FILES}
 	${DW_BDCORE_FILES}
 	${DW_BDPLATFORM_FILES}

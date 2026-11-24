@@ -13,6 +13,8 @@ using std::max;  // the decompiled code calls unqualified min()/max() (Windows.h
 using std::min;
 #endif
 
+#include <intrin.h>  // _ReturnAddress and friends (MSVC exposes these via <intrin.h> too)
+
 /* MSVC integer type keywords (used pervasively by the decompiled code).
    These must be macros, not typedefs: the source writes things like `unsigned __int8 dx;` and
    `unsigned __int16 flags`, which MSVC tolerates but which GCC rejects when __intN is a typedef

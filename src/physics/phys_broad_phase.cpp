@@ -2523,9 +2523,9 @@ void    broad_phase_process()
     G_BPM->g_bpei_database.update_database();
 }
 
-void __cdecl broad_phase_system_init(
+void broad_phase_system_init(
                 const broad_phase_memory_info *bpmi,
-                bool (__cdecl *should_collide_callback)(const broad_phase_base *, const broad_phase_base *))
+                bool (*should_collide_callback)(const broad_phase_base *, const broad_phase_base *))
 {
     //break_here_39 = 1;
 
