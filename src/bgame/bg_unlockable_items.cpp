@@ -2923,15 +2923,10 @@ int __cdecl BG_UnlockablesGetDefaultClassSlotIndexFromName(const char *className
     defaultClassNum = FindEntryInList(className, s_classNames, 20);
     if ( defaultClassNum == -1 )
     {
-        v2 = va("Default class %s not found\n", className);
-        if ( !Assert_MyHandler(
-                        "C:\\projects_pc\\cod\\codsrc\\src\\bgame\\bg_unlockable_items.cpp",
-                        3621,
-                        0,
-                        "%s\n\t%s",
-                        "defaultClassNum != ENTRY_NOT_FOUND",
-                        v2) )
-            __debugbreak();
+        // Port: with no profile and no online stats the menu can ask for a class name that is not in
+        // s_classNames, which retail asserts on. Fall back to the first class so the menu keeps painting.
+        Com_PrintWarning(1, "Default class %s not found; using class 0\n", className);
+        defaultClassNum = 0;
     }
     loadoutSlot = BG_UnlockablesGetLoadoutSlotFromString(slotName);
     if ( loadoutSlot == -1 )

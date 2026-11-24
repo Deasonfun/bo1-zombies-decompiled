@@ -108,15 +108,12 @@ void __cdecl R_UI3D_OnetimeInit(
 {
     signed int i; // [esp+10h] [ebp-4h]
 
-    if ( g_ui3dStatus.initialized
-        && !Assert_MyHandler(
-                    "C:\\projects_pc\\cod\\codsrc\\src\\gfx_d3d\\r_ui3d.cpp",
-                    155,
-                    0,
-                    "%s",
-                    "!g_ui3dStatus.initialized") )
+    if ( g_ui3dStatus.initialized )
     {
-        __debugbreak();
+        // Port: the boot path reaches this twice -- Com_InitUIAndCommonXAssets and Com_LoadUiFastFile both
+        // queue Com_InitUI3DCallback and flush RB resources -- and the retail build only ever ran it once.
+        // Re-initialising would rebuild the render target under a live UI, so keep the first one.
+        return;
     }
     g_ui3dStatus.width = width;
     g_ui3dStatus.height = height;

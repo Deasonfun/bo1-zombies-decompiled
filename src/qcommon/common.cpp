@@ -1766,7 +1766,10 @@ void __cdecl Com_Init(char *commandLine)
 
     if ( !com_sv_running->current.enabled )
     {
-        if ( *Dvar_GetString("com_errorMessage") )
+        // The decompiled branch loads the UI fastfile only when com_errorMessage is set, which is the
+        // inverted sense: the clean path (no error) is the one that needs ui_mp loaded. Without it no menu
+        // assets exist at all and every UI_OpenMenu("main") logs "Could not find menu 'main'".
+        if ( !*Dvar_GetString("com_errorMessage") )
             Com_LoadUiFastFile();
         //BLOPS_NULLSUB();
         Com_LoadFrontEnd();

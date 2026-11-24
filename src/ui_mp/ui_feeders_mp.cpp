@@ -126,6 +126,13 @@ int __cdecl UI_Project_FeederCount(int localClientNum, int contextIndex, float f
         case 58:
         case 97:
             sharedUiInfo.numAttachments = BG_UnlockablesGetGroupItemCount();
+            if ( sharedUiInfo.numAttachments <= 0 )
+            {
+                // Port: with no profile/online stats the group is empty, so painting the list would read
+                // past it (retail asserts below). Report an empty list instead.
+                result = 0;
+                break;
+            }
             if ( listPtr->cursorPos[contextIndex] >= sharedUiInfo.numAttachments
                 && !Assert_MyHandler(
                             "C:\\projects_pc\\cod\\codsrc\\src\\ui_mp\\ui_feeders_mp.cpp",
