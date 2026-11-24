@@ -1990,7 +1990,20 @@ XAssetEntry *__cdecl DB_CreateDefaultEntry(XAssetType type, const char *name)
     XAssetEntry *newEntry; // [esp+14h] [ebp-4h]
 
     asset.header = DB_FindXAssetDefaultHeaderInternal(type);
-    if ( !asset.header.xmodelPieces )
+    // rawfiles have no engine-side default (g_defaultAssetName[] is empty for them, and the default-asset
+    // check elsewhere exempts ASSET_TYPE_RAWFILE for exactly that reason). A patch zone is queued ahead of
+    // the zone it patches by design, so it can legitimately reference a rawfile that the base zone -- still
+    // behind it in the queue -- will supply. Give that entry an empty RawFile (cloning a null header would
+    // memcpy from null) instead of the fatal ERR_DROP; the real asset replaces it when its zone loads.
+    if ( !asset.header.xmodelPieces && type == ASSET_TYPE_RAWFILE )
+    {
+        static RawFile s_emptyRawFile;
+        s_emptyRawFile.name = name;
+        s_emptyRawFile.len = 0;
+        s_emptyRawFile.buffer = "";
+        asset.header.rawfile = &s_emptyRawFile;
+    }
+    if ( !asset.header.xmodelPieces && type != ASSET_TYPE_RAWFILE )
     {
         Sys_LeaveCriticalSection(CRITSECT_DBHASH);
         if ( type == ASSET_TYPE_CLIPMAP || type == ASSET_TYPE_CLIPMAP_PVS )
