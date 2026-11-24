@@ -3065,7 +3065,7 @@ char *__cdecl Com_GetLevelSharedFastFile(char *mapName)
 
 void Com_LoadCommonFastFile()
 {
-    XZoneInfo zoneInfo[2]; // this exe is the MP build: zombie levels need common_zombie *and* common_mp
+    XZoneInfo zoneInfo[1]; // [esp+4h] [ebp-10h] BYREF
     int zoneCount; // [esp+10h] [ebp-4h]
 
     zoneCount = 0;
@@ -3086,15 +3086,6 @@ void Com_LoadCommonFastFile()
         if ( !DB_IsZoneLoaded("common_zombie") )
         {
             zoneInfo[zoneCount].name = "common_zombie";
-            zoneInfo[zoneCount].allocFlags = 256;
-            zoneInfo[zoneCount++].freeFlags = 0;
-        }
-        // Port: this is the MP exe, and the MP rawfiles (mp/playeranimtypes.txt and friends) live in
-        // common_mp. The SP-derived branch above loads common_zombie *instead of* common_mp, which leaves
-        // weapons loading with "Could not load rawfile mp/playeranimtypes.txt". Load both.
-        if ( !DB_IsZoneLoaded("common_mp") )
-        {
-            zoneInfo[zoneCount].name = "common_mp";
             zoneInfo[zoneCount].allocFlags = 256;
             zoneInfo[zoneCount++].freeFlags = 0;
         }

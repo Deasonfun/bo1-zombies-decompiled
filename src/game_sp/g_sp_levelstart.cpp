@@ -117,11 +117,6 @@ static int GScr_SP_LoadCallback(scriptInstance_t inst, const char *filename, con
 static void GScr_SP_LoadConsts(scriptInstance_t inst)
 {
     const char *cb = "maps/_callbacksetup";
-    // Port: this build is the MP exe against an MP-only install -- there are no SP scripts, so the SP
-    // callback setup above does not exist and the load dies with "Could not find script maps/_callbacksetup".
-    // Retail MP uses maps/mp/gametypes/_callbacksetup, which is present; fall back to it.
-    if ( !Scr_LoadScript(inst, (char *)cb) )
-        cb = "maps/mp/gametypes/_callbacksetup";
     char filename[64];
     const dvar_s *ui_gametype;
 

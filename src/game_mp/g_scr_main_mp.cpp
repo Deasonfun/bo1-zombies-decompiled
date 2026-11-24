@@ -187,19 +187,8 @@ void __cdecl GScr_LoadGameTypeScript()
 {
     char filename[68]; // [esp+0h] [ebp-48h] BYREF
 
-    // Port: a zombie map's gameplay comes from its own scripts (maps/_zombiemode_*.gsc, the map gsc and
-    // _callbacksetup), not from a multiplayer gametype. g_gametype still reads "tdm" here, so this loaded
-    // maps/mp/gametypes/tdm and its _teamset_* tree, which dragged in MP body scripts the zombie install does
-    // not carry ("Could not find script mpbody/ordnance_disposal_mp" from _teamset_junglemarines.gsc:97).
-    if ( G_SP_IsZombieMode() )
-    {
-        g_scr_data.gametype.main = 0;
-    }
-    else
-    {
-        Com_sprintf(filename, 0x40u, "maps/mp/gametypes/%s", g_gametype->current.string);
-        g_scr_data.gametype.main = GScr_LoadScriptAndLabel(SCRIPTINSTANCE_SERVER, filename, "main", 1);
-    }
+    Com_sprintf(filename, 0x40u, "maps/mp/gametypes/%s", g_gametype->current.string);
+    g_scr_data.gametype.main = GScr_LoadScriptAndLabel(SCRIPTINSTANCE_SERVER, filename, "main", 1);
     g_scr_data.gametype.startupgametype = GScr_LoadScriptAndLabel(
                                                                                     SCRIPTINSTANCE_SERVER,
                                                                                     "maps/mp/gametypes/_callbacksetup",
@@ -16739,11 +16728,15 @@ void (__cdecl *__cdecl Scr_GetFunction(const char **pName, int *type))()
     // `ScriptFunctionCall maps/_utility::<name>` (retail research extracted/decomp/callsites.json, 173
     // sites). KB's MP builtins of the same names would win in the compiler (Scr_GetBuiltin only
     // defers to a script function defined in the calling file), so in zombiemode they do not exist.
-    // Port: retail SP resolved spawn / spawnfx / playloopedfx / spawnvehicle / spawnturret through
-    // maps/_utility script wrappers, so SP's builtin table omitted them and this deferral existed to match.
-    // This build is the MP exe: the MP table below registers all five (Scr_Spawn, Scr_PlayLoopedFX, ...) and
-    // the zombie scripts call them expecting exactly those builtins. Deferring returned null and the compiler
-    // failed with "unknown function" on maps/mp/_fx.gsc (playloopedfx) and then on spawn. Keep the MP entries.
+    if (G_SP_IsZombieMode())
+    {
+        static const char *const spAbsent[] = { "spawn", "spawnfx", "playloopedfx", "spawnvehicle", "spawnturret" };
+        for (i = 0; i < ARRAY_COUNT(spAbsent); ++i)
+        {
+            if (!strcmp(*pName, spAbsent[i]))
+                return Scr_SP_GetFunction(pName, type);
+        }
+    }
 
     for (i = 0; i < ARRAY_COUNT(functions); ++i)
     {

@@ -27,10 +27,7 @@ void __cdecl PMem_Init()
         // zombie_temple inflates to ~110 MB); without it the size is retail's. The first PMem alloc can come before
         // the dvars exist, so this reads the command line itself.
         // Three or four zones (mods/nightmare: temple + coast + moon is ~320 MB, L60 f1 ran out with 256) add 128 MB each.
-        // Port: retail's 344 MB (0x14800000) assumes one common zone. This build loads common_mp *and*
-        // common_zombie on zombie levels (the MP rawfiles live in common_mp), which overruns it by ~74 MB
-        // while loading zombie_theater. The exe is large-address-aware, so give the pool room.
-        unsigned int size = 0x24800000u;
+        unsigned int size = 0x14800000u;
         const char *modZones = I_stristr(GetCommandLineA(), "bo1_mod_zones");
         if ( modZones )
         {
