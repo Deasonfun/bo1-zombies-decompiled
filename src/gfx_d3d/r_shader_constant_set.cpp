@@ -116,6 +116,9 @@ int __cdecl RB_ApplyShaderConstantSet(GfxCmdBufSourceState *gfxSourceState, cons
         if ( ((1 << i) & scs->used) != 0 )
         {
             constantSource = scs->constantSource[i];
+            if ( !R_FindScriptableConstantName_BySource(constantSource) )
+                Com_PrintWarning(14, "ShaderConstantSet: unregistered source %u in slot %d (set %p)\n",
+                                 constantSource, i, scs);
             if ( !R_FindScriptableConstantName_BySource(constantSource)
                 && !Assert_MyHandler(
                             "C:\\projects_pc\\cod\\codsrc\\src\\gfx_d3d\\r_shader_constant_set.cpp",

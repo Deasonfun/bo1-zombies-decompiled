@@ -4,6 +4,7 @@
 #include "r_warn.h"
 #include "r_dvars.h"
 #include "r_material_load_obj.h"
+#include "r_material.h"
 
 volatile int g_processCodeMesh;
 volatile int g_processMarkMesh;
@@ -838,36 +839,21 @@ void __cdecl R_AddMarkMeshDrawSurf(
             drawSurf = R_AllocFxDrawSurf(region);
             if ( drawSurf )
             {
-                //drawSurf->fields = (GfxDrawSurfFields)material->info.drawSurf;
-                drawSurf->packed = material->info.drawSurf.packed;
-                packed_high = HIDWORD(drawSurf->packed);
-                *(unsigned int *)&drawSurf->fields = (unsigned __int16)markMeshIndex | *(unsigned int *)&drawSurf->fields & 0xFFFF0000;
-                HIDWORD(drawSurf->packed) = packed_high;
-                v7 = (unsigned __int64)(context->lmapIndex & 0x1F) << 20;
-                v8 = HIDWORD(v7) | HIDWORD(drawSurf->packed);
-                *(unsigned int *)&drawSurf->fields = v7 | *(unsigned int *)&drawSurf->fields & 0xFE0FFFFF;
-                HIDWORD(drawSurf->packed) = v8;
-                HIDWORD(v7) = (unsigned int)0x600000 | HIDWORD(drawSurf->packed) & 0xFF87FFFF;
-                *(unsigned int *)&drawSurf->fields = *(DWORD*)&drawSurf->fields;
-                HIDWORD(drawSurf->packed) = HIDWORD(v7);
-                LODWORD(v7) = HIDWORD(drawSurf->packed) & 0xFE7FFFFF | 0x1000000;
-                *(unsigned int *)&drawSurf->fields = *(DWORD *)&drawSurf->fields;
-                HIDWORD(drawSurf->packed) = v7;
-                v9 = (unsigned __int64)(context->reflectionProbeIndex & 7) << 25;
-                v10 = HIDWORD(v9) | HIDWORD(drawSurf->packed);
-                *(unsigned int *)&drawSurf->fields = v9 | *(unsigned int *)&drawSurf->fields & 0xF1FFFFFF;
-                HIDWORD(drawSurf->packed) = v10;
-                v11 = (context->primaryLightIndex << 11) | HIDWORD(drawSurf->packed) & 0xFFF807FF;
-                *(unsigned int *)&drawSurf->fields = *(DWORD *)&drawSurf->fields;
-                HIDWORD(drawSurf->packed) = v11;
-                v12 = (unsigned __int64)(visLightsMask & 1) << 29;
-                v13 = HIDWORD(v12) | HIDWORD(drawSurf->packed);
-                *(unsigned int *)&drawSurf->fields = v12 | *(unsigned int *)&drawSurf->fields & 0xDFFFFFFF;
-                HIDWORD(drawSurf->packed) = v13;
-                v14 = (unsigned __int64)((visLightsMask & 2) != 0) << 30;
-                v15 = HIDWORD(v14) | HIDWORD(drawSurf->packed);
-                *(unsigned int *)&drawSurf->fields = v14 | *(unsigned int *)&drawSurf->fields & 0xBFFFFFFF;
-                HIDWORD(drawSurf->packed) = v15;
+                // Build the packed mark surface through its named fields, in one temporary value.
+                // The original decompilation interleaves raw HIDWORD writes with type-punned reads of the
+                // bitfield view. At -O2 i686 GCC can then store the computed high dword into the wrong
+                // half of drawSurf->packed; r_drawsurf.cpp:970 observed probe 0 while context had 1.
+                // Set the same fields explicitly, then retain the original range/sort assertions below.
+                GfxDrawSurf markDrawSurf;
+                markDrawSurf.packed = material->info.drawSurf.packed;
+                markDrawSurf.fields.objectId = markMeshIndex;
+                markDrawSurf.fields.customIndex = context->lmapIndex & 0x1F;
+                markDrawSurf.fields.surfType = SF_MARK_MESH;
+                markDrawSurf.fields.prepass = 2; // MTL_PREPASS_NONE: packed bit 56 (prepass starts at 55)
+                markDrawSurf.fields.reflectionProbeIndex = context->reflectionProbeIndex & 7;
+                markDrawSurf.fields.primaryLightIndex = context->primaryLightIndex;
+                markDrawSurf.fields.primarySortKey |= (visLightsMask & 3) << 3;
+                *drawSurf = markDrawSurf;
                 if ( !isForSeeThruBulletHoleDecal
                     && ((drawSurf->packed >> 55) & 3) != 2
                     && !Assert_MyHandler(
