@@ -8,6 +8,8 @@ struct msg_t;
 
 struct destructible_hit // sizeof=0x4
 {
+    destructible_hit() {}
+    destructible_hit(int e) : entNum(e) {}
     int entNum;
 };
 

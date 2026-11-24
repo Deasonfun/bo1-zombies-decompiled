@@ -270,12 +270,15 @@ void __cdecl SetThreadName(unsigned int dwThreadID, const char *szThreadName)
     if ( dwThreadID == 0xFFFFFFFF || dwThreadID == GetCurrentThreadId() )
         PROF_THREADNAME(szThreadName);
 
-    // this try/except needs to be here, otherwise it wont run without a debugger :D
+    // MSVC used __try/__except so the debugger-only exception would not escape. GCC has no SEH
+    // try/except; the raise is harmless under Wine (and only useful with a debugger attached).
+#ifdef _MSC_VER
     __try {
         RaiseException(0x406D1388, 0, sizeof(info) / sizeof(DWORD), (ULONG_PTR *)&info);
     }
     __except (EXCEPTION_EXECUTE_HANDLER) {
     }
+#endif
 }
 
 DWORD WINAPI Sys_ThreadMain(LPVOID parameter)

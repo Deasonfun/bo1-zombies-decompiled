@@ -1,3 +1,4 @@
+#include <math.h>
 #include "msg.h"
 #include "common.h"
 #include <client_mp/cl_main_mp.h>
@@ -10,15 +11,9 @@
 // Keep the exe's x87 rounding and double bias for both MP and zombie snapshots.
 int __cdecl MSG_RoundFloatToInt(float value)
 {
+    // MSVC inline x87: fld value / fadd bias / fistp result -> round-to-nearest-even on a double.
     const double bias = 9.313225746154785e-10;
-    int result;
-    __asm
-    {
-        fld value
-        fadd bias
-        fistp result
-    }
-    return result;
+    return (int)lrint((double)value + bias);
 }
 
 int __cdecl MSG_ReadValueNoXor(msg_t *msg, int bits)

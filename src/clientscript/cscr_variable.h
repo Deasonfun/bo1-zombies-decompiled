@@ -85,7 +85,12 @@ struct __attribute__((aligned(4))) VariableStackBuffer // sizeof=0x10
 };
 
 union VariableUnion // sizeof=0x4
-{                                                                             // XREF: Scr_EmitAnimationInternal+8E/w
+{
+    VariableUnion() {}
+    VariableUnion(int i) : intValue(i) {}
+    VariableUnion(unsigned int u) : pointerValue(u) {}
+    VariableUnion(float f) : floatValue(f) {}
+                                                                             // XREF: Scr_EmitAnimationInternal+8E/w
     //VariableUnion(float f)
     //{
     //    floatValue = f;

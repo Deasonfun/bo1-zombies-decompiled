@@ -19,6 +19,22 @@ set_source_files_properties(
     PROPERTIES
     COMPILE_OPTIONS "/arch:IA32"
 )
+else()
+# The GJK solver was written for x87 80-bit intermediates (see the comment at the top of the file);
+# keep that precision instead of silently switching it to SSE math.
+set_source_files_properties(
+    "${SRC_DIR}/physics/phys_gjk.cpp"
+    PROPERTIES
+    COMPILE_OPTIONS "-mfpmath=387;-DBO1_X87_FLOATS"
+)
+endif()
+
+if(MSVC)
+set_source_files_properties(
+    "${SRC_DIR}/physics/phys_gjk.cpp"
+    PROPERTIES
+    COMPILE_OPTIONS "/arch:IA32"
+)
 endif()
 
 # ----- Preprocessor Defines -----
@@ -82,35 +98,56 @@ if (MSVC AND WIN32 AND NOT MSVC_VERSION VERSION_LESS 142)
 endif()
 
 # ----- Links -----
-target_link_libraries(BO1Zombies PUBLIC
-    steam_api.lib
-    binkw32.lib
-    nvapi.lib
-    d3d9.lib
-    ws2_32.lib
-    dxguid.lib
-    dsound.lib
-    winmm.lib
-    xinput.lib
-    xapobase.lib
-    dxerr.lib
-    libvpx.lib
-    # June-2010 DirectX SDK libs (xapobase, dxerr) reference pre-VS2015 CRT
-    # symbols (_vsnprintf, etc.) that the modern UCRT no longer exports.
-    # legacy_stdio_definitions.lib provides shims so those static libs link.
-    legacy_stdio_definitions.lib
-)
-# ----- Debug Links -----
-target_link_libraries(BO1Zombies PUBLIC $<$<CONFIG:Debug>:d3dx9d.lib>)
-# ----- Release Links -----
-target_link_libraries(BO1Zombies PUBLIC $<$<CONFIG:Release>:d3dx9.lib>)
-target_link_options(BO1Zombies PRIVATE /machine:x86)
+if(MSVC)
+    target_link_libraries(BO1Zombies PUBLIC
+        steam_api.lib
+        binkw32.lib
+        nvapi.lib
+        d3d9.lib
+        ws2_32.lib
+        dxguid.lib
+        dsound.lib
+        winmm.lib
+        xinput.lib
+        xapobase.lib
+        dxerr.lib
+        libvpx.lib
+        # June-2010 DirectX SDK libs (xapobase, dxerr) reference pre-VS2015 CRT
+        # symbols (_vsnprintf, etc.) that the modern UCRT no longer exports.
+        # legacy_stdio_definitions.lib provides shims so those static libs link.
+        legacy_stdio_definitions.lib
+    )
+    # ----- Debug Links -----
+    target_link_libraries(BO1Zombies PUBLIC $<$<CONFIG:Debug>:d3dx9d.lib>)
+    # ----- Release Links -----
+    target_link_libraries(BO1Zombies PUBLIC $<$<CONFIG:Release>:d3dx9.lib>)
+    target_link_options(BO1Zombies PRIVATE /machine:x86)
 
-# ----- Linker Options -----
-# /DYNAMICBASE:NO - Turning this off causes directx to crash "directx has encountered an unrecoverable error". 
-# /LARGEADDRESSAWARE - for convenience (4gb)
-# /DEBUG - PDB for both configs 
-target_link_options(BO1Zombies PRIVATE /DYNAMICBASE:NO /LARGEADDRESSAWARE /DEBUG)
+    # ----- Linker Options -----
+    # /DYNAMICBASE:NO - Turning this off causes directx to crash "directx has encountered an unrecoverable error".
+    # /LARGEADDRESSAWARE - for convenience (4gb)
+    # /DEBUG - PDB for both configs
+    target_link_options(BO1Zombies PRIVATE /DYNAMICBASE:NO /LARGEADDRESSAWARE /DEBUG)
+else()
+    # mingw/GCC cross-build: the SDK's static import libs (steam_api, libvpx, d3dx9, xapobase, dxerr) are
+    # MSVC-format and not present here. The DirectX entry points we need come from mingw's own libs; the
+    # CXAPOBase / dxerr pieces are header-only shims in compat/. Anything still missing shows up as an
+    # undefined reference at link time and gets stubbed or shimmed individually.
+    target_link_libraries(BO1Zombies PUBLIC
+        d3d9 dxguid dsound winmm xinput ws2_32 wsock32
+        user32 gdi32 ole32 oleaut32 advapi32 shell32 shlwapi
+        version psapi comctl32 imm32 crypt32 secur32 iphlpapi dbghelp
+    )
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/binklib/binkw32.lib")
+        target_link_libraries(BO1Zombies PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src/binklib/binkw32.lib")
+    endif()
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/nvapi/nvapi.lib")
+        target_link_libraries(BO1Zombies PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src/nvapi/nvapi.lib")
+    endif()
+    # --allow-multiple-definition: a handful of decompiled globals (R_CullSceneEnt, `data`) are emitted in
+    # more than one TU. TODO: split them into one definition each rather than leaning on the linker.
+    target_link_options(BO1Zombies PRIVATE -Wl,--enable-stdcall-fixup -Wl,--allow-multiple-definition -Wl,--large-address-aware)
+endif()
 
 set_target_properties(BO1Zombies PROPERTIES WIN32_EXECUTABLE TRUE)
 
@@ -146,4 +183,6 @@ else()
     target_compile_options(BO1Zombies PRIVATE
         -include bo1_msvc_compat.h -fpermissive -w -std=gnu++17 -mms-bitfields -mmmx -msse -msse2)
 endif()
-target_link_options(BO1Zombies PRIVATE "/PDBALTPATH:%_PDB%")
+if(MSVC)
+    target_link_options(BO1Zombies PRIVATE "/PDBALTPATH:%_PDB%")
+endif()

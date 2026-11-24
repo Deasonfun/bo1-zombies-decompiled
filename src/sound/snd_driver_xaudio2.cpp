@@ -726,7 +726,7 @@ void SD_SwitchDevice()
         deviceIndex = sd_xa2_device_indices[sd_xa2_device_guid->current.integer];
         iassert(g_sd.deviceIndex != deviceIndex);
         g_sd.deviceIndex = deviceIndex;
-        g_sd.xa2->GetDeviceDetails(deviceIndex, &g_sd.details);
+        XA2_GetDeviceDetails(g_sd.xa2, deviceIndex, &g_sd.details);
         g_sd.deviceGUID = sd_deviceGUIDs[deviceIndex];
         g_sd.deviceGUIDValid = 1;
         R_CinematicInitSound(&g_sd.deviceGUID);

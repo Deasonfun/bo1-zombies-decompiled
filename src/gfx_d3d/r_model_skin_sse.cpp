@@ -37,15 +37,23 @@
 // ---------------------------------------------------------------------------
 
 // blend weights are uint16 in [0, 65535]; 1/65536 normalizes them to [0, 1)
-static const __m128 sse_weightScale = { { 1.0f / 65536.0f, 1.0f / 65536.0f, 1.0f / 65536.0f, 1.0f / 65536.0f } };
+// GCC's __m128 has no named members (MSVC exposes m128_u32/m128_u64); read the lane out instead.
+static __forceinline unsigned Sse_U32(const __m128 &v, int i)
+{
+    unsigned int t[4];
+    _mm_storeu_si128((__m128i *)t, _mm_castps_si128(v));
+    return t[i];
+}
+
+static const __m128 sse_weightScale = { 1.0f / 65536.0f, 1.0f / 65536.0f, 1.0f / 65536.0f, 1.0f / 65536.0f };
 
 // packed unit vectors decode as (packed - shift) / scale, encode as packed * scale + shift
-static const __m128 sse_encodeShift = { { 127.0f, 127.0f, 127.0f, -192.0f } };
-static const __m128 sse_encodeScale = { { 127.0f, 127.0f, 127.0f, 255.0f } };
+static const __m128 sse_encodeShift = { 127.0f, 127.0f, 127.0f, -192.0f };
+static const __m128 sse_encodeScale = { 127.0f, 127.0f, 127.0f, 255.0f };
 
 // Black Ops binormal-sign normalization: keep xyz fully, keep only the sign bit of w, then OR in 1.0
 static const __attribute__((aligned(16))) unsigned int k_binormalSignMask[4] = { 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0x80000000u };
-static const __m128 sse_wOne = { { 0.0f, 0.0f, 0.0f, 1.0f } };
+static const __m128 sse_wOne = { 0.0f, 0.0f, 0.0f, 1.0f };
 
 // ---------------------------------------------------------------------------
 // intrinsic helpers
@@ -140,7 +148,7 @@ static __forceinline __m64 Sse_SkinVertex(const GfxPackedVertex *src, const uint
 {
     const __m128 *v = (const __m128 *)src;
     __m128 position = LoadSkinPosition(v[0]);
-    __m64 colorTexCoord = *(const __m64 *) & v[1].m128_u64[0];
+    __m64 colorTexCoord = *(const __m64 *)&v[1];
 
     const DObjSkelMat *bone0 = BoneAt(boneMatrix, blend[0]);
     __m128 pos0 = PackXyzW(TransformPoint(bone0, position), position);
@@ -152,8 +160,8 @@ static __forceinline __m64 Sse_SkinVertex(const GfxPackedVertex *src, const uint
         outPos = _mm_add_ps(outPos, _mm_mul_ps(DecodeWeight(blend[2 * w]), _mm_sub_ps(bonePos, pos0)));
     }
 
-    __m64 normalTangent = PackNormalTangent(SkinUnitVec(bone0, v[1].m128_u32[2]),
-        SkinUnitVec(bone0, v[1].m128_u32[3]));
+    __m64 normalTangent = PackNormalTangent(SkinUnitVec(bone0, Sse_U32(v[1], 2)),
+        SkinUnitVec(bone0, Sse_U32(v[1], 3)));
     _mm_stream_ps((float *)dst, outPos);
     _mm_stream_pi(dst + 2, colorTexCoord);
     _mm_stream_pi(dst + 3, normalTangent);
@@ -169,7 +177,7 @@ static __forceinline void Sse_SkinVertexSimple(const GfxPackedVertex *src, const
 {
     const __m128 *v = (const __m128 *)src;
     __m128 position = LoadSkinPosition(v[0]);
-    __m64 colorTexCoord = *(const __m64 *) & v[1].m128_u64[0];
+    __m64 colorTexCoord = *(const __m64 *)&v[1];
 
     const DObjSkelMat *bone0 = BoneAt(boneMatrix, blend[0]);
     __m128 pos0 = PackXyzW(TransformPoint(bone0, position), position);
@@ -192,11 +200,11 @@ static __forceinline __m64 Sse_SkinVertexRigid(const DObjSkelMat *bone, const Gf
 {
     const __m128 *v = (const __m128 *)src;
     __m128 srcPos = v[0];
-    __m64 colorTexCoord = *(const __m64 *) & v[1].m128_u64[0];
+    __m64 colorTexCoord = *(const __m64 *)&v[1];
 
     __m128 outPos = PackXyzW(TransformPoint(bone, srcPos), srcPos);
-    __m64 normalTangent = PackNormalTangent(SkinUnitVec(bone, v[1].m128_u32[2]),
-        SkinUnitVec(bone, v[1].m128_u32[3]));
+    __m64 normalTangent = PackNormalTangent(SkinUnitVec(bone, Sse_U32(v[1], 2)),
+        SkinUnitVec(bone, Sse_U32(v[1], 3)));
     _mm_stream_ps((float *)dst, outPos);
     _mm_stream_pi(dst + 2, colorTexCoord);
     _mm_stream_pi(dst + 3, normalTangent);
@@ -208,7 +216,7 @@ static __forceinline void Sse_SkinVertexRigidSimple(const DObjSkelMat *bone, con
 {
     const __m128 *v = (const __m128 *)src;
     __m128 srcPos = v[0];
-    __m64 colorTexCoord = *(const __m64 *) & v[1].m128_u64[0];
+    __m64 colorTexCoord = *(const __m64 *)&v[1];
 
     __m128 outPos = PackXyzW(TransformPoint(bone, srcPos), srcPos);
     _mm_stream_ps((float *)dst, outPos);
