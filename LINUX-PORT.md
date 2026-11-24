@@ -75,3 +75,32 @@ cmake -S . -B build-mingw -G Ninja \
   -DDXSDK_DIR=/usr -DCMAKE_BUILD_TYPE=Release
 ninja -C build-mingw -k 0 -j "$(nproc)"
 ```
+
+## Runtime status (Wine)
+
+Run recipe that gets the engine up: the exe plus symlinks to the retail data next to it —
+
+```bash
+mkdir -p run && cd run
+cp ../build-mingw/BO1Zombies.exe .
+for x in zone main players localization.txt cod.bmp binkw32.dll steam_api.dll; do ln -sfn "$GAME/$x" .; done
+WINEPREFIX=... wine BO1Zombies.exe
+```
+
+`localization.txt` matters: `Win_InitLocalization()` opens it, and without it `Win_GetLanguage()`
+asserts (`win_localize.cpp:140`) and `__debugbreak()`s at startup.
+
+Progress observed (headless under Xvfb, llvmpipe):
+
+1. Engine banner prints: `7.0.61 CL(794515) CODPCAB-V64 ... COD_T5_R MP build win-x86 Nov 5 2010`, `begin $init`,
+   script channels registered, `Exec From Disk failed to open autoexec_dev_mp.cfg` (harmless).
+2. First-run dialog `"Set Optimal Settings?"` is created — i.e. window creation and the UI path work.
+3. Dismissing it gets further, then: `Unhandled division by zero at 00A3ACBB` →
+   `Demo_SetTags(int, int*, bdTag*, demoMetaInfo*, fileShareSearchFileType) + 0x2ab`
+   (theater / file-share tag code). That is the current wall.
+
+Notes:
+- Do **not** run the build with `ninja` alone after touching CMakeLists: `BO1_HEADER_SHIMS` is baked in at
+  configure time, so a reconfigure without it exported bakes an empty include path and every
+  `#include <Windows.h>` fails. Always `export BO1_HEADER_SHIMS=...` before `cmake`/`ninja`.
+- `-Wl,-Map=BO1Zombies.map` is on, so a crash address (image base 0x400000) can be resolved with the map.

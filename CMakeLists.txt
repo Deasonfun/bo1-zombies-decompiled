@@ -158,7 +158,7 @@ else()
     endif()
     # --allow-multiple-definition: a handful of decompiled globals (R_CullSceneEnt, `data`) are emitted in
     # more than one TU. TODO: split them into one definition each rather than leaning on the linker.
-    target_link_options(BO1Zombies PRIVATE -Wl,--enable-stdcall-fixup -Wl,--allow-multiple-definition -Wl,--large-address-aware -static-libgcc -static-libstdc++)
+    target_link_options(BO1Zombies PRIVATE -Wl,--enable-stdcall-fixup -Wl,--allow-multiple-definition -Wl,--large-address-aware -Wl,-Map=BO1Zombies.map -static-libgcc -static-libstdc++)
 endif()
 
 set_target_properties(BO1Zombies PROPERTIES WIN32_EXECUTABLE TRUE)
