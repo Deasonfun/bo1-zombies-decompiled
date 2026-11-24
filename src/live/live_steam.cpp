@@ -54,6 +54,11 @@ bool __cdecl LiveSteam_IsInitialized()
 
 char __cdecl LiveSteam_IsClientSignedInLocally()
 {
+    // Linux/mingw port: Steam is shimmed out (the shipped steam_api.dll predates the interface-accessor
+    // API this wrapper uses), so the accessor below dereferences a null Steam context. If Steam never
+    // initialised, nobody is signed in -- answer that instead of crashing.
+    if ( !g_liveSteamInitialized )
+        return false;
     if (SteamUser())
     {
         return SteamUser()->GetSteamID().IsValid();

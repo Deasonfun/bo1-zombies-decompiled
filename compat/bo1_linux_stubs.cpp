@@ -39,7 +39,13 @@ unsigned int (__cdecl *_imp___set_abort_behavior)(unsigned int, unsigned int) = 
 void *__cdecl SteamInternal_ContextInit(void *pContextInitData)
 {
     (void)pContextInitData;
-    return nullptr;
+    // The SDK accessors are `return *(type*)SteamInternal_ContextInit( s_CallbackCounterAndContext )`,
+    // i.e. they dereference the returned pointer -- returning null crashes every SteamUser()/SteamUtils()
+    // call site. Hand back a zeroed static context so the interface pointers read back as null and the
+    // engine's own `if (SteamUser())` checks take the "no Steam" path.
+    static void *s_nullSteamContext[8] = {nullptr, nullptr, nullptr, nullptr,
+                                          nullptr, nullptr, nullptr, nullptr};
+    return s_nullSteamContext;
 }
 
 void *__cdecl SteamInternal_CreateInterface(const char *ver)
