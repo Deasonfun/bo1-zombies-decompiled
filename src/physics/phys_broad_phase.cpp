@@ -1902,7 +1902,15 @@ void __cdecl destroy_broad_phase_info_list(broad_phase_info *list_bpi)
             if ( v1->m_sap_node && _tlAssert("source/phys_broad_phase.cpp", 131, "bpi->m_sap_node == NULL", "") )
                 __debugbreak();
             m_list_bpb_next = (broad_phase_info *)v1->m_list_bpb_next;
-            p_m_gjk_geom = (char *)&v1[-1].m_gjk_geom;
+            using TI = phys_free_list<broad_phase_info>::T_internal;
+            static_assert(sizeof(TI) == 0x90, "size mismatch");
+            static_assert(offsetof(TI, m_data) == 0x10, "storage offset mismatch");
+            // Do not compute this header as &v1[-1].m_gjk_geom. In this ABI the derived object's
+            // tail padding changes the field's effective offset (0x5c), so that expression subtracts
+            // 0x70 - 0x5c = 0x14 although the allocated data begins 0x10 bytes back. It therefore
+            // validated four bytes into the list pointer instead of the PMM block when a ragdoll went
+            // idle. Subtract the actual member offset, as destroy_broad_phase_info() already does.
+            p_m_gjk_geom = (char *)v1 - offsetof(TI, m_data);
             p_g_list_broad_phase_info = &G_BPM->g_list_broad_phase_info;
             PMM_VALIDATE(p_m_gjk_geom, 0x90u, 0x10u);
             if ( !p_m_gjk_geom )
