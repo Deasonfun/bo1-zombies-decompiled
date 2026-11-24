@@ -12005,6 +12005,20 @@ void __cdecl TableLookup(int localClientNum, itemDef_s *item, OperandStack *data
         }
         else
         {
+            // The shipped menus call this with three operands -- tablelookup("PlayerStatsList", "PLEVEL", 1)
+            // -- i.e. (table, value in column 0, value column), with the comparison column implied as 0.
+            // Only the fully specified four-operand form was decompiled here.
+            if ( list.operandCount == 3 )
+            {
+                const char *tableName3 = GetSourceString(list.operands[0]);
+                StringTable_GetAsset(tableName3, (XAssetHeader *)&tablePtr);
+                operandResult.dataType = VAL_STRING;
+                operandResult.internals.intVal =
+                    (int)StringTable_Lookup(tablePtr, 0, GetSourceString(list.operands[1]),
+                                            GetSourceInt(&list.operands[2]).intVal);
+                AddOperandToStack(dataStack, &operandResult);
+                return;
+            }
             Expression_Error(
                 "UI Expression Error: Expected 4 params to function StringTableLookup, found %i\n",
                 list.operandCount);
