@@ -16728,15 +16728,11 @@ void (__cdecl *__cdecl Scr_GetFunction(const char **pName, int *type))()
     // `ScriptFunctionCall maps/_utility::<name>` (retail research extracted/decomp/callsites.json, 173
     // sites). KB's MP builtins of the same names would win in the compiler (Scr_GetBuiltin only
     // defers to a script function defined in the calling file), so in zombiemode they do not exist.
-    if (G_SP_IsZombieMode())
-    {
-        static const char *const spAbsent[] = { "spawn", "spawnfx", "playloopedfx", "spawnvehicle", "spawnturret" };
-        for (i = 0; i < ARRAY_COUNT(spAbsent); ++i)
-        {
-            if (!strcmp(*pName, spAbsent[i]))
-                return Scr_SP_GetFunction(pName, type);
-        }
-    }
+    // Port: retail SP resolved spawn / spawnfx / playloopedfx / spawnvehicle / spawnturret through
+    // maps/_utility script wrappers, so SP's builtin table omitted them and this deferral existed to match.
+    // This build is the MP exe: the MP table below registers all five (Scr_Spawn, Scr_PlayLoopedFX, ...) and
+    // the zombie scripts call them expecting exactly those builtins. Deferring returned null and the compiler
+    // failed with "unknown function" on maps/mp/_fx.gsc (playloopedfx) and then on spawn. Keep the MP entries.
 
     for (i = 0; i < ARRAY_COUNT(functions); ++i)
     {
