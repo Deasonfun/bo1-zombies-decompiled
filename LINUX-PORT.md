@@ -15,7 +15,18 @@ an SDL2 + Vulkan platform layer and a closed source tree).
 - Configures and builds with: `i686-w64-mingw32-g{cc,++}`, Ninja, `-DCMAKE_SYSTEM_NAME=Windows`,
   `-DDXSDK_DIR=/usr` (the DXSDK include dir is unused for headers mingw already has).
 
-Error count trajectory (750 translation units): **23,003 → 10,422 → 6,417 → 1,383**.
+Error count trajectory (750 translation units): **23,003 → 10,422 → 6,417 → 1,383 → 1,550**, with
+**659 TUs compiling clean**. The raw count is no longer the useful metric: clearing a header blocker moves
+errors downstream rather than deleting them (the sound DSP TUs now compile far enough to report their own).
+
+- `compat/XAPOBase.h`: minimal `CXAPOBase` (refcounting, QueryInterface, permissive format negotiation,
+  frame-count conversion) over mingw's `xapo.h`. Note mingw's `IXAPO::IsInputFormatSupported` returns
+  `HRESULT`, not the SDK's `BOOL` — match it or you get "conflicting return type".
+- Case aliases for `XAudio2.h`, `XAPOFX.h`, `X3DAudio.h`, `XInput.h`, `D3D9.h`…: mingw ships them lowercase.
+- Enums holding `0xFFFFFFFF` need `: unsigned` (13 of them); GCC rejects an enumerator outside the
+  underlying type, MSVC only warns.
+- `const struct Foo { … }` definitions: strip the `const` (13 sites). Keep it on `const struct Foo *p;`.
+- `<float.h>` force-included for `FLT_MAX`.
 
 - `compat/bo1_msvc_compat.h`: `__intN` switched from typedefs to **macros**. The source writes
   `unsigned __int8 dx;` and `unsigned __int16 flags`; with a typedef GCC reads that as a redeclaration

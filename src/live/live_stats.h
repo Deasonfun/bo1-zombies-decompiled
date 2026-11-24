@@ -7,7 +7,7 @@
 #include <client/cl_milestone.h>
 #include "live_storage.h"
 
-enum sortedChallengeParams_t : __int32
+enum sortedChallengeParams_t : unsigned
 {                                       // XREF: ?LiveStats_GetChallengeInfoParam@@YA_NW4sortedChallengeParams_t@@IPAPBDPAHH@Z/r
     CHALLENGE_PARAM_TYPE         = 0x0,
     CHALLENGE_PARAM_TIER         = 0x1,
@@ -23,7 +23,7 @@ enum sortedChallengeParams_t : __int32
     CHALLENGE_PARAM_INVALID      = 0xFFFFFFFF,
 };
 
-enum challengeSortOrder_e : __int32
+enum challengeSortOrder_e : unsigned
 {                                       // XREF: ?LiveStats_BuildChallengeListCmd@@YAXXZ/r
                                         // LiveStats_BuildChallengeList/r ...
     SORTORDER_FIRST               = 0x0,

@@ -22,7 +22,7 @@ enum language_t : __int32
     MAX_LANGUAGES           = 0xD,
 };
 
-enum itemGroup_t : __int32
+enum itemGroup_t : unsigned
 {                                       // XREF: itemInfo_t/r
                                         // LiveStats_UpdateGroupStatsMilestones/r ...
     ITEMGROUP_SMG                = 0x0,

@@ -16,7 +16,7 @@ struct bdQoSRemoteAddr // sizeof=0x1C
 
     //bdQoSRemoteAddr(const bdQoSRemoteAddr *__that);
     bdQoSRemoteAddr(const bdQoSRemoteAddr &that) //aislop
-        : m_addr() // don't auto-copy — we replicate binary behavior
+        : m_addr() // don't auto-copy  we replicate binary behavior
         , m_id(that.m_id)
         , m_key(that.m_key)
     {
@@ -49,7 +49,7 @@ struct bdQoSProbeListener // sizeof=0x4
     virtual ~bdQoSProbeListener() = default;
 };
 
-const struct bdQoSProbeInfo // sizeof=0x24
+struct bdQoSProbeInfo // sizeof=0x24
 {                                       // XREF: dwQoSMultiProbeListener/r
     bdReference<bdCommonAddr> m_addr;
     bdAddr m_realAddr;
@@ -77,7 +77,7 @@ const struct bdQoSProbeInfo // sizeof=0x24
 
         m_latency = that.m_latency;
 
-        // shallow copy (important — matches binary)
+        // shallow copy (important  matches binary)
         m_data = that.m_data;
         m_dataSize = that.m_dataSize;
 

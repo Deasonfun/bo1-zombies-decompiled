@@ -18,7 +18,7 @@ enum milestoneTableColumns_t : __int32
     MILESTONE_COLUMN_PERKNAME = 0xA,
 };
 
-enum statsMilestoneTypes_t : __int32
+enum statsMilestoneTypes_t : unsigned
 {                                       // XREF: statsMilestone_t/r
                                         // challengeInfo_t/r ...
     MILESTONE_GLOBAL = 0x0,

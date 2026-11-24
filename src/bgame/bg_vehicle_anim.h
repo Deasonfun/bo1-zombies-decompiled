@@ -1,6 +1,6 @@
 #pragma once
 
-enum VehicleSeatPositions : __int32
+enum VehicleSeatPositions : unsigned
 {                                       // XREF: vehAnimClient_t/r
                                         // vehAnimClient_t/r
     VEH_POS_NONE          = 0xFFFFFFFF,

@@ -7,7 +7,7 @@
 
 #define STREAM_SRC_COUNT 10
 
-enum surfaceType_t : __int32
+enum surfaceType_t : unsigned
 {                                       // XREF: ?R_AddXModelSurfacesCamera@@YAXPIAUXModelDrawInfo@@PIBUXModel@@QAMIIIHHQAPIATGfxDrawSurf@@3III@Z/r
                                         // R_GetXSurface/r ...
     SF_TRIANGLES            = 0x0,
@@ -36,7 +36,7 @@ enum surfaceType_t : __int32
     SF_FORCE_32_BITS        = 0xFFFFFFFF,
 };
 
-enum GfxDepthRangeType : __int32
+enum GfxDepthRangeType : unsigned
 {                                       // XREF: GfxCmdBufState/r
                                         // ?R_ChangeDepthRange@@YAXPAUGfxCmdBufState@@W4GfxDepthRangeType@@@Z/r ...
     GFX_DEPTH_RANGE_SCENE     = 0x0,

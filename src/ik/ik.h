@@ -4,7 +4,7 @@
 #include <physics/phys_colgeom.h>
 #include <physics/phys_traverse.h>
 
-enum IKBoneNames : __int32
+enum IKBoneNames : unsigned
 {                                       // XREF: IKJointBones/r
                                         // IKJointBones/r ...
     IKBONE_NONE         = 0xFFFFFFFF,

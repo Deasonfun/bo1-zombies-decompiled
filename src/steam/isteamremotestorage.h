@@ -58,7 +58,7 @@ const uint32 k_cchFilenameMax = 260;
 const uint32 k_cchPublishedFileURLMax = 256;
 
 
-enum ERemoteStoragePlatform
+enum ERemoteStoragePlatform : unsigned
 {
 	k_ERemoteStoragePlatformNone		= 0,
 	k_ERemoteStoragePlatformWindows		= (1 << 0),

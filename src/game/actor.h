@@ -151,7 +151,7 @@ enum ai_substate_t : __int32
     STATE_GRENADE_THROWBACK      = 0x132,
 };
 
-enum ai_state_transition_t : __int32
+enum ai_state_transition_t : unsigned
 {                                       // XREF: ai_transition_cmd_t/r
                                         // Actor_SimplifyStateTransitions/r ...
     AIS_TRANSITION_CANONICAL = 0xFFFFFFFF,

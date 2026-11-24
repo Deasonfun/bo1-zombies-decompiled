@@ -1,6 +1,6 @@
  /************************************************************************************************************************************\
 |*                                                                                                                                    *|
-|*     Copyright © 2012 NVIDIA Corporation.  All rights reserved.                                                                     *|
+|*     Copyright  2012 NVIDIA Corporation.  All rights reserved.                                                                     *|
 |*                                                                                                                                    *|
 |*  NOTICE TO USER:                                                                                                                   *|
 |*                                                                                                                                    *|
@@ -1375,7 +1375,7 @@ NVAPI_INTERFACE NvAPI_GPU_GetEDID(NvPhysicalGpuHandle hPhysicalGpu, NvU32 displa
 
 //! \ingroup gpu
 //! Used in NV_GPU_CONNECTOR_DATA
-typedef enum _NV_GPU_CONNECTOR_TYPE
+typedef enum _NV_GPU_CONNECTOR_TYPE : unsigned
 {
     NVAPI_GPU_CONNECTOR_VGA_15_PIN                      = 0x00000000,
     NVAPI_GPU_CONNECTOR_TV_COMPOSITE                    = 0x00000010,
@@ -1435,7 +1435,7 @@ typedef enum _NV_GPU_CONNECTOR_TYPE
 
 //! \ingroup gpu
 //! Used in NV_GPU_CONNECTOR_INFO
-typedef enum _NV_GPU_CONNECTOR_PLATFORM
+typedef enum _NV_GPU_CONNECTOR_PLATFORM : unsigned
 {
     NVAPI_GPU_CONNECTOR_PLATFORM_DEFAULT_ADD_IN_CARD   = 0x00000000,
     NVAPI_GPU_CONNECTOR_PLATFORM_TWO_PLATE_ADD_IN_CARD = 0x00000001,

@@ -1,6 +1,6 @@
 #pragma once
 
-enum GamepadPhysicalAxis : __int32
+enum GamepadPhysicalAxis : unsigned
 {                                       // XREF: GamepadVirtualAxisMapping/r
                                         // StickToCodeMap/r ...
     GPAD_PHYSAXIS_RSTICK_X = 0x0,       // XREF: .data:axisSameStick/s
@@ -25,7 +25,7 @@ enum GamePadStickDir : __int32
     GPAD_STICK_DIRCOUNT = 0x2,
 };
 
-enum GamepadVirtualAxis : __int32
+enum GamepadVirtualAxis : unsigned
 {                                       // XREF: Axis_Bind_f/r
                                         // Gamepad_BindAxis/r ...
     GPAD_VIRTAXIS_SIDE    = 0x0,
@@ -49,7 +49,7 @@ inline GamepadVirtualAxis operator++(GamepadVirtualAxis &t, int)
     return old;
 }
 
-enum GamepadMapping : __int32
+enum GamepadMapping : unsigned
 {                                       // XREF: GamepadVirtualAxisMapping/r
                                         // Axis_Bind_f/r ...
     GPAD_MAP_LINEAR  = 0x0,

@@ -2,7 +2,8 @@
 #ifndef BO1_MSVC_COMPAT_H
 #define BO1_MSVC_COMPAT_H
 
-#include <stddef.h>  // offsetof, size_t: used by the layout static_asserts (C header: also pulled into C TUs)
+#include <stddef.h>
+#include <float.h>   // FLT_MAX / DBL_MAX used by the decompiled math code  // offsetof, size_t: used by the layout static_asserts (C header: also pulled into C TUs)
 
 /* MSVC integer type keywords (used pervasively by the decompiled code).
    These must be macros, not typedefs: the source writes things like `unsigned __int8 dx;` and

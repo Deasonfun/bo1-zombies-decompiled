@@ -3,7 +3,7 @@
 #include <Windows.h>
 
 //enum $93E05B02D75CB8D5BD679C8A761DAE10 : __int32
-enum ThreadContext_t : __int32 // not a real enum name
+enum ThreadContext_t : unsigned // not a real enum name : unsigned
 {
     THREAD_CONTEXT_MAIN = 0x0,
     THREAD_CONTEXT_BACKEND = 0x1,

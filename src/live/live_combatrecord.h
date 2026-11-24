@@ -1,7 +1,7 @@
 #pragma once
 #include <qcommon/common.h>
 
-enum sortedItemParams_t : __int32
+enum sortedItemParams_t : unsigned
 {                                       // XREF: ?LiveCombatRecord_GetSortedItemData@@YAMH_NW4sortedItemParams_t@@@Z/r
     ITEM_INDEX               = 0x0,
     PARAM1                   = 0x1,
@@ -12,7 +12,7 @@ enum sortedItemParams_t : __int32
     SORTEDITEM_PARAM_INVALID = 0xFFFFFFFF,
 };
 
-enum itemSortingCriteria_t : __int32
+enum itemSortingCriteria_t : unsigned
 {                                       // XREF: LiveCombatRecord_CombatRecordViewUpdateCmd/r
                                         // LiveCombatRecord_BuildSortedItemListByStats/r ...
     CRITERION_NULL             = 0xFFFFFFFF,
@@ -37,7 +37,7 @@ enum itemSortingCriteria_t : __int32
 
 enum playerStatsKeyIndex_t : __int32;
 
-enum sortedStatLoadoutSlots_t : __int32
+enum sortedStatLoadoutSlots_t : unsigned
 {                                       // XREF: LiveCombatRecord_FilterCurrentSortedItem/r
     SLOT_NULL                    = 0xFFFFFFFF,
     PRIMARY_WEAPON               = 0x0,
@@ -52,7 +52,7 @@ enum sortedStatLoadoutSlots_t : __int32
     SORTEDSTAT_LOADOUTSLOT_COUNT = 0x9,
 };
 
-enum loadoutSlot_t : __int32
+enum loadoutSlot_t : unsigned
 {                                       // XREF: itemInfo_t/r
                                         // LiveCombatRecord_CompareItemsByStats/r ...
     LOADOUTSLOT_INVALID              = 0xFFFFFFFF,

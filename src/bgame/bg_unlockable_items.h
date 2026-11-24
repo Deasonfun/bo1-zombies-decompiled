@@ -24,7 +24,7 @@ enum clanTagFeatureColumn_t : __int32
     CLANTAG_COL_FRAME8     = 0x10,
 };
 
-enum defaultClass_t : __int32
+enum defaultClass_t : unsigned
 {                                       // XREF: itemInfo_t/r
                                         // BG_UnlockablesBuildDefaultClasses/r ...
     CLASS_FIRST          = 0x0,
@@ -52,7 +52,7 @@ enum defaultClass_t : __int32
     CLASS_NONE           = 0xFFFFFFFF,
 };
 
-enum customClass_t : __int32
+enum customClass_t : unsigned
 {                                       // XREF: BG_UnlockablesGetCustomClassName/r
     CUSTOM_CLASS_INVALID     = 0xFFFFFFFF,
     CUSTOM_CLASS_1           = 0x0,
