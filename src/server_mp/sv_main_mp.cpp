@@ -1282,7 +1282,11 @@ void     SV_ServerThread(unsigned int threadContext)
     while ( 1 )
     {
         //BLOPS_NULLSUB();
-        timeout = 1000 / sv_network_fps->current.integer;
+        // guard the divisor: an unregistered/zeroed dvar would otherwise divide by zero
+        int netFps = sv_network_fps ? sv_network_fps->current.integer : 0;
+        if ( netFps <= 0 )
+            netFps = 100;
+        timeout = 1000 / netFps;
         {
             PROF_SCOPED("wait start server");
             g_checkServerTime = timeout + Sys_Milliseconds();

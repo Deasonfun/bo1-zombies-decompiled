@@ -1369,6 +1369,10 @@ char __cdecl jqPopNextBatchFromQueue(jqQueue *Queue, jqBatchGroup *Worker, jqBat
     //LONG v16; // [esp+10h] [ebp-8h] BYREF
     LONG Target; // [esp+14h] [ebp-4h] BYREF
 
+    // A jqQueue that was never initialised has a null ThisPtr (jqInit sets it to &itself). The MSVC
+    // build never observed one; treat it as empty instead of dereferencing null.
+    if (!Queue || !Queue->ThisPtr)
+        return 0;
     QueuedBatchCount = Queue->ThisPtr->QueuedBatchCount;
     v5 = 0;
     if (QueuedBatchCount)
