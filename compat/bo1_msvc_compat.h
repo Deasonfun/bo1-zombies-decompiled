@@ -2,15 +2,21 @@
 #ifndef BO1_MSVC_COMPAT_H
 #define BO1_MSVC_COMPAT_H
 
-/* MSVC integer type keywords (used pervasively by the decompiled DemonWare code) */
-typedef signed char        __int8;
-typedef unsigned char      __uint8;
-typedef short              __int16;
-typedef unsigned short     __uint16;
-typedef int                __int32;
-typedef unsigned int       __uint32;
-typedef long long          __int64;
-typedef unsigned long long __uint64;
+#include <stddef.h>  // offsetof, size_t: used by the layout static_asserts (C header: also pulled into C TUs)
+
+/* MSVC integer type keywords (used pervasively by the decompiled code).
+   These must be macros, not typedefs: the source writes things like `unsigned __int8 dx;` and
+   `unsigned __int16 flags`, which MSVC tolerates but which GCC rejects when __intN is a typedef
+   ("two or more data types" / the declarator swallows the type name). As macros they collapse to
+   `unsigned char`, `unsigned short`, ... which is exactly what the original meant. */
+#define __int8   char
+#define __int16  short
+#define __int32  int
+#define __int64  long long
+#define __uint8  unsigned char
+#define __uint16 unsigned short
+#define __uint32 unsigned int
+#define __uint64 unsigned long long
 
 /* MSVC sal-ish no-ops that show up in the decompiled headers */
 #ifndef __forceinline

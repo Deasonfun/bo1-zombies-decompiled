@@ -15,7 +15,15 @@ an SDL2 + Vulkan platform layer and a closed source tree).
 - Configures and builds with: `i686-w64-mingw32-g{cc,++}`, Ninja, `-DCMAKE_SYSTEM_NAME=Windows`,
   `-DDXSDK_DIR=/usr` (the DXSDK include dir is unused for headers mingw already has).
 
-Error count trajectory (750 translation units): **23,003 → 10,422 → 6,417**.
+Error count trajectory (750 translation units): **23,003 → 10,422 → 6,417 → 1,383**.
+
+- `compat/bo1_msvc_compat.h`: `__intN` switched from typedefs to **macros**. The source writes
+  `unsigned __int8 dx;` and `unsigned __int16 flags`; with a typedef GCC reads that as a redeclaration
+  ("redeclaration of unsigned int Glyph::__int8"). As macros they collapse to `unsigned char` /
+  `unsigned short`, which is what the original code meant. ~5,000 errors.
+- compat header also force-includes `<stddef.h>` (offsetof for the layout asserts). `<cstddef>` breaks the
+  C TUs, hence the C header.
+- `-mms-bitfields` added to match MSVC bitfield packing (did not move the count on its own).
 
 - `src/universal/assertive.h`: `iassert` is now variadic (`iassert(expression, ...)`). The decompiled call
   sites use the four-argument debug form `iassert(cond, "file", line, "expr")`, which a one-argument macro
