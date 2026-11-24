@@ -187,8 +187,19 @@ void __cdecl GScr_LoadGameTypeScript()
 {
     char filename[68]; // [esp+0h] [ebp-48h] BYREF
 
-    Com_sprintf(filename, 0x40u, "maps/mp/gametypes/%s", g_gametype->current.string);
-    g_scr_data.gametype.main = GScr_LoadScriptAndLabel(SCRIPTINSTANCE_SERVER, filename, "main", 1);
+    // Port: a zombie map's gameplay comes from its own scripts (maps/_zombiemode_*.gsc, the map gsc and
+    // _callbacksetup), not from a multiplayer gametype. g_gametype still reads "tdm" here, so this loaded
+    // maps/mp/gametypes/tdm and its _teamset_* tree, which dragged in MP body scripts the zombie install does
+    // not carry ("Could not find script mpbody/ordnance_disposal_mp" from _teamset_junglemarines.gsc:97).
+    if ( G_SP_IsZombieMode() )
+    {
+        g_scr_data.gametype.main = 0;
+    }
+    else
+    {
+        Com_sprintf(filename, 0x40u, "maps/mp/gametypes/%s", g_gametype->current.string);
+        g_scr_data.gametype.main = GScr_LoadScriptAndLabel(SCRIPTINSTANCE_SERVER, filename, "main", 1);
+    }
     g_scr_data.gametype.startupgametype = GScr_LoadScriptAndLabel(
                                                                                     SCRIPTINSTANCE_SERVER,
                                                                                     "maps/mp/gametypes/_callbacksetup",
