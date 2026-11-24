@@ -257,7 +257,7 @@ struct PathLinkInfo // sizeof=0x8
     unsigned __int16 next;              // XREF: Path_InitLinkInfoArray+74/w
 };
 
-struct __declspec(align(128)) pathlocal_t // sizeof=0x4080
+struct __attribute__((aligned(128))) pathlocal_t // sizeof=0x4080
 {                                       // XREF: .data:g_path/r
     PathLinkInfo pathLinkInfoArray[2048];
                                         // XREF: Path_InitLinkInfoArray+4A/w

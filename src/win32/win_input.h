@@ -2,7 +2,7 @@
 
 #include <Windows.h>
 
-struct __declspec(align(4)) WinMouseVars_t // sizeof=0x10
+struct __attribute__((aligned(4))) WinMouseVars_t // sizeof=0x10
 {                                       // XREF: .data:s_wmv/r
     int oldButtonState;                 // XREF: IN_MouseEvent(int)+16/r
                                         // IN_MouseEvent(int)+89/w

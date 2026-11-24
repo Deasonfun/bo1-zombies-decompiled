@@ -62,7 +62,7 @@ struct weaponState_t // sizeof=0x90
     int shellShockFadeTime;
 };
 
-struct __declspec(align(4)) snd_weapon_shot // sizeof=0x34
+struct __attribute__((aligned(4))) snd_weapon_shot // sizeof=0x34
 {                                       // XREF: snd_autosim_play/r
                                         // snd_autosim/r ...
     int localClientNum;                 // XREF: CG_WeaponFireSingle(int,SndEntHandle,uint,bool,bool,bool,float const * const,float const * const,uint,bool)+182/w

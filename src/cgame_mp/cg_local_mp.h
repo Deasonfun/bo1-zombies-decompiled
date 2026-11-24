@@ -261,7 +261,7 @@ struct playerEntity_t // sizeof=0x30
         float baseMoveAngles[3];
 };
 
-struct __declspec(align(16)) refdef_s // sizeof=0x18510
+struct __attribute__((aligned(16))) refdef_s // sizeof=0x18510
 {                                                                             // XREF: cg_s/r refdef_t/r
         unsigned int x;
         unsigned int y;
@@ -340,7 +340,7 @@ struct ScriptCamera // sizeof=0x30
     int lookAtCent;
 };
 
-struct __declspec(align(4)) Camera // sizeof=0xAC
+struct __attribute__((aligned(4))) Camera // sizeof=0xAC
 {                                       // XREF: cg_s/r
     float lastViewOrg[3];
     float lastViewAngles[3];
@@ -434,7 +434,7 @@ struct hudElemSoundInfo_t // sizeof=0x4
     int lastPlayedTime;
 };
 
-struct __declspec(align(128)) cg_s // sizeof=0x71C80
+struct __attribute__((aligned(128))) cg_s // sizeof=0x71C80
 {                                                                             // XREF: cg_t/r
         int clientNum;
         int localClientNum;

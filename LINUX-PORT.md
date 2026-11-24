@@ -15,8 +15,9 @@ an SDL2 + Vulkan platform layer and a closed source tree).
 - Configures and builds with: `i686-w64-mingw32-g{cc,++}`, Ninja, `-DCMAKE_SYSTEM_NAME=Windows`,
   `-DDXSDK_DIR=/usr` (the DXSDK include dir is unused for headers mingw already has).
 
-Error count trajectory (750 translation units): **23,003 → 10,422 → 6,417 → 1,383 → 1,550**, with
-**659 TUs compiling clean**. The raw count is no longer the useful metric: clearing a header blocker moves
+Error count trajectory: **23,003 → 10,422 → 6,417 → 1,383 → 1,550 → 33**, with **1,235 of ~1,250 objects
+building**. The raw count stopped being the useful metric early: clearing a header blocker moves errors
+downstream rather than deleting them. The raw count is no longer the useful metric: clearing a header blocker moves
 errors downstream rather than deleting them (the sound DSP TUs now compile far enough to report their own).
 
 - `compat/XAPOBase.h`: minimal `CXAPOBase` (refcounting, QueryInterface, permissive format negotiation,

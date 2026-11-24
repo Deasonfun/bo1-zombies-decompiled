@@ -4,7 +4,7 @@
 #include "phys_main.h"
 #include "phys_traverse.h"
 
-struct __declspec(align(4)) debug_patch_t // sizeof=0xC
+struct __attribute__((aligned(4))) debug_patch_t // sizeof=0xC
 {                                       // XREF: debug_patch_info_t/r
     const CollisionAabbTree *tree;
     unsigned int first_vertex_index;
@@ -69,7 +69,7 @@ struct GjkTraceGeom // sizeof=0x50
     static void Render();
 };
 
-struct __declspec(align(4)) colgeom_debug_renderer_t : colgeom_visitor_t // sizeof=0x80
+struct __attribute__((aligned(4))) colgeom_debug_renderer_t : colgeom_visitor_t // sizeof=0x80
 {                                       // XREF: ?Phys_RenderWorldCollMesh@@YAXQBM_N1@Z/r
     float lightPos[3];                  // XREF: Phys_RenderWorldCollMesh(float const * const,bool,bool)+1BB/w
                                         // Phys_RenderWorldCollMesh(float const * const,bool,bool)+1C8/w ...

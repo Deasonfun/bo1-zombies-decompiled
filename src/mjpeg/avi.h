@@ -168,7 +168,7 @@ namespace avi
     unsigned int __cdecl Out32(unsigned __int8 **out, unsigned int d);
 } // namespace avi
 
-struct __declspec(align(4)) avi_s // sizeof=0xA7870
+struct __attribute__((aligned(4))) avi_s // sizeof=0xA7870
 {
     avi::RIFF_s riff;
     void *hFile;

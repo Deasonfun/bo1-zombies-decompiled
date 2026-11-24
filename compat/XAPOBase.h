@@ -52,6 +52,19 @@ public:
     }
 
     // ---- IXAPO -------------------------------------------------------------
+    STDMETHODIMP GetRegistrationProperties(XAPO_REGISTRATION_PROPERTIES **ppRegistrationProperties)
+    {
+        if (!ppRegistrationProperties)
+            return E_POINTER;
+        *ppRegistrationProperties = const_cast<XAPO_REGISTRATION_PROPERTIES *>(m_pRegistrationProperties);
+        return S_OK;
+    }
+
+    STDMETHODIMP Initialize(const void *, UINT32)
+    {
+        return S_OK;
+    }
+
     STDMETHODIMP_(void) Reset() {}
 
     STDMETHODIMP LockForProcess(UINT32, const XAPO_LOCKFORPROCESS_BUFFER_PARAMETERS *,

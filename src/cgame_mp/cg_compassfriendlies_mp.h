@@ -32,7 +32,7 @@ struct CompassActor // sizeof=0x4C
     float currentFadeTimeAmount;
 };
 
-struct __declspec(align(4)) CompassTurrets // sizeof=0x24
+struct __attribute__((aligned(4))) CompassTurrets // sizeof=0x24
 {                                       // XREF: .data:s_compassTurrets/r
     int entityNum;                      // XREF: GetCompassTurrets+5B/r
                                         // GetCompassTurrets+15E/w
@@ -85,7 +85,7 @@ struct CompassGuidedMissile // sizeof=0x1C
     int ownerIndex;
 };
 
-struct __declspec(align(4)) CompassDogs // sizeof=0x20
+struct __attribute__((aligned(4))) CompassDogs // sizeof=0x20
 {                                       // XREF: .data:s_compassDogs/r
     int entityNum;                      // XREF: GetDogs+58/r
                                         // GetDogs+146/w
@@ -101,7 +101,7 @@ struct __declspec(align(4)) CompassDogs // sizeof=0x20
     // padding byte
 };
 
-struct __declspec(align(4)) CompassFakeFire // sizeof=0x18
+struct __attribute__((aligned(4))) CompassFakeFire // sizeof=0x18
 {                                       // XREF: .data:s_compassFakeFire/r
     float pos[2];
     float yaw;

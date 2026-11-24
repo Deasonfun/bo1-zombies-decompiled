@@ -158,7 +158,7 @@ struct TaskRecord // sizeof=0x34
                                         // TaskManager2_ProcessDemonwareTask(TaskRecord *)+21A/w ...
 };
 
-struct __declspec(align(8)) TaskDefinition // sizeof=0x20
+struct __attribute__((aligned(8))) TaskDefinition // sizeof=0x20
 {                                       // XREF: .rdata:task_RequestCACValidate/r
                                         // .rdata:task_QuickMatchFindSessions/r ...
     unsigned __int64 category;
@@ -251,7 +251,7 @@ struct bdStatsInfo : bdTaskResult // sizeof=0x70
     }
 };
 
-struct __declspec(align(8)) bdVoteRankStatsInfo : bdStatsInfo // sizeof=0xC8
+struct __attribute__((aligned(8))) bdVoteRankStatsInfo : bdStatsInfo // sizeof=0xC8
 {                                       // XREF: fileSharePrivateData/r
                                         // fileShareSearchResults/r ...
     unsigned __int64 m_fileOwnerID;
@@ -277,7 +277,7 @@ struct __declspec(align(8)) bdVoteRankStatsInfo : bdStatsInfo // sizeof=0xC8
     ~bdVoteRankStatsInfo() = default;
 };
 
-struct __declspec(align(8)) fileSharePrivateData // sizeof=0xB418
+struct __attribute__((aligned(8))) fileSharePrivateData // sizeof=0xB418
 {                                       // XREF: .data:s_fileSharePrimary/r
                                         // .data:s_fileShareSecondary/r
     //~fileSharePrivateData();
@@ -314,7 +314,7 @@ enum taskCompleteResults : __int32
     TASK_ERROR       = 0x2,
 };
 
-struct __declspec(align(8)) dwFileOperationInfo // sizeof=0x120
+struct __attribute__((aligned(8))) dwFileOperationInfo // sizeof=0x120
 {                                       // XREF: .data:s_finfo/r
     dwFileTask fileTask;                // XREF: SV_AP_GetControlFile(void)+31/w
                                         // LiveStorage_FetchOnlineWAD(int)+16A/w ...
@@ -408,7 +408,7 @@ struct fileShareSearchInfo_t // sizeof=0x30
     void (__cdecl *failureCallback)();  // XREF: Live_FileShareSearch_LoadBook+138/w
 };
 
-struct __declspec(align(8)) fileShareReadFileInfo // sizeof=0x30
+struct __attribute__((aligned(8))) fileShareReadFileInfo // sizeof=0x30
 {                                       // XREF: ?Demo_DownloadFile@@YAXHPAD_KH_N2@Z/r
                                         // ?UI_ScreenshotDownload@@YAXHH_KI@Z/r ...
     unsigned __int64 fileID;            // XREF: UI_Gametype_DownloadFromFileShare_f(void)+56/w
@@ -460,7 +460,7 @@ struct bdUploadInterceptor // sizeof=0x4
     virtual unsigned int handleUpload(void *, unsigned int, unsigned int);
 };
 
-struct __declspec(align(8)) dwFileShareWriteFileTask // sizeof=0x50
+struct __attribute__((aligned(8))) dwFileShareWriteFileTask // sizeof=0x50
 {                                       // XREF: playerFileOperations/r
     fileShareLocation location;
     unsigned __int16 fileSlot;
@@ -488,7 +488,7 @@ struct __declspec(align(8)) dwFileShareWriteFileTask // sizeof=0x50
     // padding byte
 };
 
-struct __declspec(align(8)) dwFileShareListTask // sizeof=0x28
+struct __attribute__((aligned(8))) dwFileShareListTask // sizeof=0x28
 {                                       // XREF: playerFileOperations/r
     unsigned __int64 ownerID;
     int startDate;
@@ -586,7 +586,7 @@ struct dwFileShareSummaryTask // sizeof=0x30
     void (__cdecl *failureCallback)();
 };
 
-struct __declspec(align(8)) bdRatingInfo : bdTaskResult // sizeof=0x18
+struct __attribute__((aligned(8))) bdRatingInfo : bdTaskResult // sizeof=0x18
 {                                       // XREF: dwFileShareSubmitRatingTask/r
     // padding byte
     // padding byte
@@ -603,7 +603,7 @@ struct __declspec(align(8)) bdRatingInfo : bdTaskResult // sizeof=0x18
     // padding byte
 };
 
-struct __declspec(align(8)) dwFileShareSubmitRatingTask // sizeof=0x20
+struct __attribute__((aligned(8))) dwFileShareSubmitRatingTask // sizeof=0x20
 {                                       // XREF: playerFileOperations/r
     bdRatingInfo rating[1];
     unsigned int numRatings;
@@ -613,7 +613,7 @@ struct __declspec(align(8)) dwFileShareSubmitRatingTask // sizeof=0x20
     // padding byte
 };
 
-struct __declspec(align(8)) dwFileShareGetTopRatedTask // sizeof=0x4E48
+struct __attribute__((aligned(8))) dwFileShareGetTopRatedTask // sizeof=0x4E48
 {                                       // XREF: playerFileOperations/r
     unsigned __int64 startRank;
     int maxFiles;

@@ -4,15 +4,15 @@
 #if defined _WIN32
 #  if defined TRACY_EXPORTS
 #    if defined(__clang__)
-#      define TRACY_API __declspec(dllexport) __attribute__((visibility("default")))
+#      define TRACY_API  __attribute__((visibility("default")))
 #    else
-#      define TRACY_API __declspec(dllexport)
+#      define TRACY_API 
 #    endif
 #  elif defined TRACY_IMPORTS
 #    if defined(__clang__)
-#      define TRACY_API __declspec(dllimport) __attribute__((visibility("default")))
+#      define TRACY_API  __attribute__((visibility("default")))
 #    else
-#      define TRACY_API __declspec(dllimport)
+#      define TRACY_API 
 #    endif
 #  else
 #    if defined(__clang__)

@@ -81,14 +81,14 @@ struct StreamFrontendGlob
     int initialLoadAllocFailures;
     bool preloadCancelled;
     bool diskOrderImagesNeedSorting;
-    __declspec(align(1)) int sortedImages[4096];
-    _declspec(align(1)) int sortedImageCount;
+    __attribute__((aligned(1))) int sortedImages[4096];
+    __attribute__((aligned(1))) int sortedImageCount;
     bool calculateTotalBytesWanted;
     _BYTE gap14003[74];
     _BYTE gap1400311[435];
     int totalBytesWanted;
     char syncThing;
-    __declspec(align(4)) _BYTE gap14208[4];
+    __attribute__((aligned(4))) _BYTE gap14208[4];
     volatile int queryClient;
     volatile int queryInProgress;
     bool diskOrder;
@@ -120,7 +120,7 @@ extern StreamImageParts s_streamImages;
 extern int s_streamImageParts; // 4224, or STREAM_MAX_IMAGE_PARTS_MOD with bo1_mod_zones
 extern int s_streamImageWords; // s_streamImageParts / 32
 
-struct __declspec(align(4)) pendingRequest // sizeof=0x30
+struct __attribute__((aligned(4))) pendingRequest // sizeof=0x30
 {                                       // XREF: .data:s_pendingRequests/r
     int id[1];
     GfxImage *image;
@@ -153,7 +153,7 @@ struct StreamUpdateCmd // sizeof=0x1C
                                         // R_StreamUpdate_FindImageAndOptimize+29B/w ...
 };
 
-struct __declspec(align(4)) StreamSortCmd // sizeof=0x8
+struct __attribute__((aligned(4))) StreamSortCmd // sizeof=0x8
 {                                       // XREF: R_StreamUpdate_FindImageAndOptimize/r
                                         // ?R_StreamUpdate_End@@YAXXZ/r
     StreamFrontendGlob *frontend;       // XREF: R_StreamUpdate_FindImageAndOptimize+154/w

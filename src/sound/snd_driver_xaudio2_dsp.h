@@ -17,7 +17,7 @@ struct SDXA2Effect : public CXAPOBase, public IXAPOParameters // sizeof=0x3C80
     unsigned int frameRate;
     unsigned int frameCount;
     unsigned int channelCount;
-    __declspec(align(32)) float interleave[3840];             // XREF: .rdata:stru_D50258/o
+    __attribute__((aligned(32))) float interleave[3840];             // XREF: .rdata:stru_D50258/o
 
     SDXA2Effect(XAPO_REGISTRATION_PROPERTIES *props);
     //SDXA2Effect(XAPO_REGISTRATION_PROPERTIES *pRegistrationProperties, BYTE *pParameterBlocks, UINT32 uParameterBlockByteSize, BOOL fProducer);
@@ -117,7 +117,7 @@ struct snd_dsp_master_params // sizeof=0x60
     float limitTR;                      // XREF: SD_PreUpdate(int)+499/w
 };
 
-struct __declspec(align(128)) snd_dsp_dynamo_state // sizeof=0xF80
+struct __attribute__((aligned(128))) snd_dsp_dynamo_state // sizeof=0xF80
 {                                       // XREF: snd_dsp_master_no_voice_state/r
                                         // snd_dsp_master_state/r
     float lookahead[960];

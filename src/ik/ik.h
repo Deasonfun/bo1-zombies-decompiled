@@ -177,7 +177,7 @@ struct IKJointVars // sizeof=0x1C
     float LowerIKInvc;
 };
 
-struct __declspec(align(4)) ikLerpInfo_t // sizeof=0xC
+struct __attribute__((aligned(4))) ikLerpInfo_t // sizeof=0xC
 {                                       // XREF: IKState/r
     int lastUpdateTime;
     float lerp;
@@ -194,7 +194,7 @@ struct IKCollisionCache // sizeof=0x6BC
     colgeom_visitor_inlined_t<200> proximity_data;
 };
 
-struct __declspec(align(16)) IKState // sizeof=0xE60
+struct __attribute__((aligned(16))) IKState // sizeof=0xE60
 {                                       // XREF: .data:IKState * * ikStates/r
     int inUse;                          // XREF: IK_FindFreeIKState+30/r
                                         // IK_ResetTime(void)+36/r

@@ -127,7 +127,7 @@ struct PhysObjUserData // sizeof=0x130
     // padding byte
 };
 
-struct __declspec(align(4)) phys_surface_type_info // sizeof=0x10
+struct __attribute__((aligned(4))) phys_surface_type_info // sizeof=0x10
 {                                       // XREF: ?Phys_Init@@YAXXZ/r
     float m_friction_coef;              // XREF: Phys_Init(void)+8E5/w
     float m_bounce_coef;                // XREF: Phys_Init(void)+8F2/w

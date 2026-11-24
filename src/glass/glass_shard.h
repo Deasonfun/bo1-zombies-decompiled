@@ -17,7 +17,7 @@ struct ray2_t // sizeof=0x14
                                         // GlassClient::PlayShatterFX(int,float const * const,float const * const)+4B3/r ...
 };
 
-struct __declspec(align(16)) GlassPhysics // sizeof=0xA0
+struct __attribute__((aligned(16))) GlassPhysics // sizeof=0xA0
 {
     phys_mat44 m_mat;
     phys_vec3 m_inv_inertia;
@@ -219,7 +219,7 @@ struct GlassShard // sizeof=0x90
         void Defrag();
     };
 
-    struct __declspec(align(4)) Mesh // sizeof=0x10
+    struct __attribute__((aligned(4))) Mesh // sizeof=0x10
     {                                       // XREF: GlassShard/r
         PackedUnitVec *normArray;
         unsigned __int8 *indices;

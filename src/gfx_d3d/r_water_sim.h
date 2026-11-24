@@ -147,7 +147,7 @@ struct debugpoint_t // sizeof=0xC
 
 // aislop used
 template <typename T>
-struct __declspec(align(16)) channel_t
+struct __attribute__((aligned(16))) channel_t
 {
     channel_t()
     {
@@ -261,7 +261,7 @@ struct __declspec(align(16)) channel_t
     }
 
 
-    struct __declspec(align(16)) cache_t
+    struct __attribute__((aligned(16))) cache_t
     {
         cache_t()
         {

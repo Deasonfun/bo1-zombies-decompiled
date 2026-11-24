@@ -12,7 +12,7 @@ struct XuidInfo // sizeof=0x30
     _FILETIME systemTime;
 };
 
-struct __declspec(align(8)) MetPlayerInfo // sizeof=0x970
+struct __attribute__((aligned(8))) MetPlayerInfo // sizeof=0x970
 {                                       // XREF: .data:metPlayersXuidinfo/r
     unsigned __int8 version;            // XREF: LiveMeetPlayer_ResetData(int)+2A/w
                                         // LiveMeetPlayer_CheckDownloadedVersionAndResetData(int)+13/r ...

@@ -83,7 +83,7 @@ struct matchClientScoreData_t // sizeof=0x70
                                         // CG_UpdateMatchScoreboard(int)+274/r ...
 };
 
-struct __declspec(align(8)) matchScoreBoardData_t // sizeof=0xF10
+struct __attribute__((aligned(8))) matchScoreBoardData_t // sizeof=0xF10
 {                                       // XREF: .data:matchScoreBoardData_t * matchScoreBoardData/r
     matchClientScoreData_t matchClientScoreData[32];
                                         // XREF: CG_UpdateMatchScoreboard(int)+112/w

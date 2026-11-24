@@ -114,7 +114,7 @@ struct gclient_s // sizeof=0x29E0
     int lastStandTime;
 };
 
-struct __declspec(align(64)) level_locals_t // sizeof=0x3880
+struct __attribute__((aligned(64))) level_locals_t // sizeof=0x3880
 {                                       // XREF: .data:level_locals_t level/r
     struct gclient_s *clients;                 // XREF: MatchRecordMovement(void)+133/r
                                         // MatchRecordMovement(void)+149/r ...

@@ -1,6 +1,6 @@
 #pragma once
 
-struct __declspec(align(4)) GfxWorldLodChain // sizeof=0x18
+struct __attribute__((aligned(4))) GfxWorldLodChain // sizeof=0x18
 {
     float origin[3];
     float lastDist;
@@ -24,7 +24,7 @@ struct LodChainState // sizeof=0xC
     void __thiscall UpdateFade(float dt, int localClientNum);
 };
 
-struct __declspec(align(4)) GfxWorldLodInfo // sizeof=0xC
+struct __attribute__((aligned(4))) GfxWorldLodInfo // sizeof=0xC
 {
     float dist;
     unsigned int firstSurf;

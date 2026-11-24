@@ -3,7 +3,7 @@
 
 #include "mem_largelocal.h"
 
-struct __declspec(align(4)) fileData_s // sizeof=0xC
+struct __attribute__((aligned(4))) fileData_s // sizeof=0xC
 {                                       // XREF: fileData_t/r
     void *data;
     fileData_s *next;

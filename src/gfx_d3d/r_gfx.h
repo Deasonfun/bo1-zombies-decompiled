@@ -67,7 +67,7 @@ enum $13F9397E79D9CCECD04953BDD0966834 : __int32
     DRAW_SURF_TYPE_COUNT             = 0x27,
 };
 
-struct __declspec(align(4)) GfxDrawMethod // sizeof=0x1C8
+struct __attribute__((aligned(4))) GfxDrawMethod // sizeof=0x1C8
 {                                                                             // XREF: .data:GfxDrawMethod gfxDrawMethod/r
         GfxDrawSceneMethod drawScene;             // XREF: R_GenerateSortedDrawSurfs+E1E/r
                                                                                 // R_GenerateSortedDrawSurfs:loc_A63D75/r ...
@@ -193,7 +193,7 @@ struct GfxSModelDrawSurfLightingData // sizeof=0x28
         GfxDrawSurfList drawSurf[3];                // XREF: R_AddAllStaticModelSurfacesCamera(int,int,GfxLight const *,int,bool)+15E/w
 };
 
-struct __declspec(align(4)) GfxLightImage // sizeof=0x8
+struct __attribute__((aligned(4))) GfxLightImage // sizeof=0x8
 {                                                                             // XREF: GfxLightDef/r
         struct GfxImage *image;
         unsigned __int8 samplerState;
@@ -209,7 +209,7 @@ struct GfxLightDef // sizeof=0x10
         int lmapLookupStart;
 };
 
-struct __declspec(align(16)) GfxLight // sizeof=0x170
+struct __attribute__((aligned(16))) GfxLight // sizeof=0x170
 {                                                                             // XREF: refdef_s/r
                                                                                 // PointLightPartition/r ...
         unsigned __int8 type;
@@ -325,7 +325,7 @@ struct GfxDoubleVision // sizeof=0x1C
     float targ;
 };
 
-struct __declspec(align(4)) GfxCompositeFx // sizeof=0x2C
+struct __attribute__((aligned(4))) GfxCompositeFx // sizeof=0x2C
 {                                       // XREF: refdef_s/r refdef_s/r ...
     float distortionScale[2];
     float blurRadius;
@@ -363,7 +363,7 @@ struct GfxPoison // sizeof=0x8
     float curAmount;
 };
 
-struct __declspec(align(4)) GfxSaveScreenParam // sizeof=0x18
+struct __attribute__((aligned(4))) GfxSaveScreenParam // sizeof=0x18
 {                                       // XREF: GfxSaveScreenFx/r
     float s0;
     float t0;
@@ -376,7 +376,7 @@ struct __declspec(align(4)) GfxSaveScreenParam // sizeof=0x18
     // padding byte
 };
 
-struct __declspec(align(4)) GfxBlendSaveScreenBlurredParam // sizeof=0x1C
+struct __attribute__((aligned(4))) GfxBlendSaveScreenBlurredParam // sizeof=0x1C
 {                                       // XREF: GfxSaveScreenFx/r
     int fadeMsec;
     float s0;
@@ -390,7 +390,7 @@ struct __declspec(align(4)) GfxBlendSaveScreenBlurredParam // sizeof=0x1C
     // padding byte
 };
 
-struct __declspec(align(4)) GfxBlendSaveScreenFlashedParam // sizeof=0x20
+struct __attribute__((aligned(4))) GfxBlendSaveScreenFlashedParam // sizeof=0x20
 {                                       // XREF: GfxSaveScreenFx/r
     float intensityWhiteout;
     float intensityScreengrab;

@@ -44,7 +44,7 @@ enum GfxEDIDMode : __int32
     EDID_ACTIVE = 0x2,
 };
 
-struct __declspec(align(4)) GfxSceneSize // sizeof=0x20
+struct __attribute__((aligned(4))) GfxSceneSize // sizeof=0x20
 {                                       // XREF: GfxDisplayInfo/r
     int width;
     int height;

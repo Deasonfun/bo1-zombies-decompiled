@@ -1,7 +1,7 @@
 #pragma once
 #include <cgame/cg_draw_names.h>
 
-struct __declspec(align(4)) rankData_t // sizeof=0x488
+struct __attribute__((aligned(4))) rankData_t // sizeof=0x488
 {                                       // XREF: .data:s_rankData/r
     int minxp[96];                      // XREF: CL_BuildRankXPTable(void)+B6/w
                                         // CL_GetRankForXp(int)+76/r

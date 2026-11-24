@@ -72,7 +72,7 @@ struct ObjectInfo // sizeof=0x8
         ObjectInfo_u u;
 };
 
-struct __declspec(align(4)) VariableStackBuffer // sizeof=0x10
+struct __attribute__((aligned(4))) VariableStackBuffer // sizeof=0x10
 {
         const char *pos;
         unsigned __int16 size;
@@ -265,7 +265,7 @@ struct scrVarPub_t // sizeof=0x74
                                         // AddRefToVector(scriptInstance_t,float const *)+1A/o ...
 };
 
-struct __declspec(align(4)) scrVarDebugPub_t // sizeof=0x10
+struct __attribute__((aligned(4))) scrVarDebugPub_t // sizeof=0x10
 {                                       // XREF: .data:scrVarDebugPub_t * gScrVarDebugPubBuff/r
                                         // scrVarDebugPubArray_t/r
     const char **varUsage;
@@ -277,7 +277,7 @@ struct __declspec(align(4)) scrVarDebugPub_t // sizeof=0x10
     // padding byte
 };
 
-struct __declspec(align(128)) scrVarGlob_t // sizeof=0x80
+struct __attribute__((aligned(128))) scrVarGlob_t // sizeof=0x80
 {                                       // XREF: .data:scrVarGlob_t * gScrVarGlob/r
     VariableValueInternal *variableList;
                                         // XREF: Scr_GetArrayValues_Vector(long,long,float (*)[3],long,char const *)+114/r

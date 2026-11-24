@@ -26,7 +26,7 @@ struct CINE_JQ_CMD // sizeof=0x4
     int dummy;
 };
 
-struct __declspec(align(4)) CinematicHunk // sizeof=0x18
+struct __attribute__((aligned(4))) CinematicHunk // sizeof=0x18
 {                                       // XREF: CinematicGlob/r
                                         // CinematicGlob/r ...
     void *base;                         // XREF: R_Cinematic_Advance+2EE/r

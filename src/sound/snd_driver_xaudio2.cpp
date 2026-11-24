@@ -630,7 +630,7 @@ char __cdecl SD_XAudio2EnumerateDevices()
     if ( hr < 0 )
         return 0;
     defaultDevice = 0;
-    hr = xa2->GetDeviceCount(&deviceCount);
+    hr = XA2_GetDeviceCount(xa2, &deviceCount);
     if ( hr >= 0 )
     {
         if ( deviceCount >= sd_max_num_devices )
@@ -640,7 +640,7 @@ char __cdecl SD_XAudio2EnumerateDevices()
         deviceCount = v1;
         for ( deviceIndex = 0; deviceIndex < deviceCount; ++deviceIndex )
         {
-            xa2->GetDeviceDetails(deviceIndex, &deviceDetails);
+            XA2_GetDeviceDetails(xa2, deviceIndex, &deviceDetails);
             if ( SD_XAudio2CheckDevice(xa2, &deviceDetails, deviceIndex) )
             {
                 n = sd_xa2_num_devices->current.integer;

@@ -54,7 +54,7 @@
 
 GfxFog cg_serverVolFog;
 
-struct //__declspec(align(4)) $59835072FC2CD3936CE4A4C9F556010B // sizeof=0x48
+struct //__attribute__((aligned(4))) $59835072FC2CD3936CE4A4C9F556010B // sizeof=0x48
 {                                       // XREF: .data:cg_waitingScriptMenu/r
     char name[64];                      // XREF: CG_CheckOpenWaitingScriptMenu(int)+A/r
                                         // CG_CheckOpenWaitingScriptMenu(int)+4D/w ...

@@ -74,7 +74,7 @@ struct GfxLightGrid // sizeof=0x38
                                         // R_LoadLightGridPoints_Version15+663/r ...
 };
 
-struct __declspec(align(8)) htab // sizeof=0x10
+struct __attribute__((aligned(8))) htab // sizeof=0x10
 {
     unsigned __int64 value;
     htab *next;

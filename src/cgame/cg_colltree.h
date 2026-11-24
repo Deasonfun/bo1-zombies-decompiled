@@ -21,7 +21,7 @@ struct CgEntCollTree // sizeof=0xC
     unsigned __int16 child[2];
 };
 
-struct __declspec(align(4)) CgEntCollSector // sizeof=0x10
+struct __attribute__((aligned(4))) CgEntCollSector // sizeof=0x10
 {                                       // XREF: CgEntCollWorld/r
     CgEntCollTree tree;
     unsigned __int16 entListHead;

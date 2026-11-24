@@ -41,7 +41,7 @@ struct GVConditional // sizeof=0x4
     unsigned __int8 m_rhsIndex;
 };
 
-struct __declspec(align(4)) GVEvent // sizeof=0xC
+struct __attribute__((aligned(4))) GVEvent // sizeof=0xC
 {
     const char *m_name;
     const char *m_scriptName;
@@ -113,7 +113,7 @@ struct GVConditionalLhs // sizeof=0x18
     GVConditionalRhs m_rhs;
 };
 
-struct __declspec(align(4)) GVTarget // sizeof=0xC
+struct __attribute__((aligned(4))) GVTarget // sizeof=0xC
 {
     char *m_name;
     char *m_scriptName;

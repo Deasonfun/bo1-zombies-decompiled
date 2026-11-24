@@ -15,7 +15,7 @@ struct BModelDrawInfo // sizeof=0x2
     unsigned __int16 surfId;
 };
 
-struct __declspec(align(4)) GfxSceneBrush // sizeof=0x2C
+struct __attribute__((aligned(4))) GfxSceneBrush // sizeof=0x2C
 {                                       // XREF: GfxScene/r
     BModelDrawInfo info;
     unsigned __int16 entnum;
@@ -73,7 +73,7 @@ union GfxSceneEntityInfo // sizeof=0x4
     unsigned __int16 *cachedLightingHandle;
 };
 
-struct __declspec(align(4)) GfxSceneEntity // sizeof=0x84
+struct __attribute__((aligned(4))) GfxSceneEntity // sizeof=0x84
 {                                       // XREF: GfxScene/r
     float lightingOrigin[3];
     GfxScaledPlacement placement;
@@ -99,7 +99,7 @@ struct XModelDrawInfo // sizeof=0x4
     unsigned __int16 surfId;
 };
 
-struct __declspec(align(2)) GfxSceneModel // sizeof=0x4C
+struct __attribute__((aligned(2))) GfxSceneModel // sizeof=0x4C
 {                                       // XREF: GfxScene/r
     XModelDrawInfo info;
     const XModel *model;
@@ -117,7 +117,7 @@ struct __declspec(align(2)) GfxSceneModel // sizeof=0x4C
     // padding byte
 };
 
-struct __declspec(align(2)) GfxSceneGlassBrush // sizeof=0x28
+struct __attribute__((aligned(2))) GfxSceneGlassBrush // sizeof=0x28
 {                                       // XREF: GfxScene/r
     GfxPlacement placement;
     const GfxBrushModel *bmodel;
@@ -127,7 +127,7 @@ struct __declspec(align(2)) GfxSceneGlassBrush // sizeof=0x28
     // padding byte
 };
 
-struct __declspec(align(64)) GfxScene // sizeof=0x1B0000
+struct __attribute__((aligned(64))) GfxScene // sizeof=0x1B0000
 {                                       // XREF: .data:GfxScene scene/r
     GfxDrawSurf bspDrawSurfs[8192];
     GfxDrawSurf smodelDrawSurfsLight[8192]; // XREF: R_InitScene(void)+D/o

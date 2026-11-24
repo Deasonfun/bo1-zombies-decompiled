@@ -17,7 +17,7 @@ struct bot_threat_t // sizeof=0x38
     float grenadeOrigin[3];
 };
 
-struct __declspec(align(4)) bot_info_t // sizeof=0x460
+struct __attribute__((aligned(4))) bot_info_t // sizeof=0x460
 {                                       // XREF: .data:botInfos/r
     path_t path;
     bot_threat_t threat;

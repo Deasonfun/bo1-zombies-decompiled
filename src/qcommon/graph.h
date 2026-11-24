@@ -10,7 +10,7 @@ enum DevEventType : __int32
         EVENT_SAVE             = 0x5,
 };
 
-struct __declspec(align(4)) DevGraph // sizeof=0x20
+struct __attribute__((aligned(4))) DevGraph // sizeof=0x20
 {                                                                             // XREF: GraphFloat/r
         float (*knots)[2];
         int *knotCount;

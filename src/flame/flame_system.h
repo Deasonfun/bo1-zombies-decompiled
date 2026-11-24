@@ -66,7 +66,7 @@ struct flameChunk_s // sizeof=0x70
         int spawnSmokeInterval;
 };
 
-struct __declspec(align(4)) flameSource_t // sizeof=0x58
+struct __attribute__((aligned(4))) flameSource_t // sizeof=0x58
 {                                                                             // XREF: .data:flameSource_t * sv_flameSources/r
                                                                                 // .data:flameSource_t * flameSources/r
         float origin[3];

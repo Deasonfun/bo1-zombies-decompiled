@@ -1,7 +1,7 @@
 #pragma once
 #include "r_material.h"
 
-struct __declspec(align(8)) renderQuad_t // sizeof=0x20
+struct __attribute__((aligned(8))) renderQuad_t // sizeof=0x20
 {
     float pos[4];
     float rotation;

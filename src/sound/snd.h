@@ -127,7 +127,7 @@ union SoundFileRef // sizeof=0x4
 };
 
 
-struct __declspec(align(4)) SoundFile // sizeof=0x8
+struct __attribute__((aligned(4))) SoundFile // sizeof=0x8
 {
         SoundFileRef u;
         unsigned __int8 type;
@@ -137,7 +137,7 @@ struct __declspec(align(4)) SoundFile // sizeof=0x8
 };
 
 
-struct __declspec(align(2)) snd_alias_t // sizeof=0x54
+struct __attribute__((aligned(2))) snd_alias_t // sizeof=0x54
 {
         const char *name;
         unsigned int id;
@@ -213,7 +213,7 @@ union SndEntHandle // sizeof=0x4
     constexpr SndEntHandle(int init) : handle(init) {}
 };
 
-struct __declspec(align(4)) snd_occlusion_start_cache // sizeof=0x14
+struct __attribute__((aligned(4))) snd_occlusion_start_cache // sizeof=0x14
 {                                                                             // XREF: ?SNDL_Play@@YAHIHMTSndEntHandle@@QBM1_NPAUsnd_playback@@@Z/r
                                                                                 // SND_UpdateStaticSounds/r ...
         float position[3];                                    // XREF: SND_UpdateStaticSounds+220/w
@@ -362,7 +362,7 @@ struct snd_curve // sizeof=0x64
 };
 static_assert(sizeof(snd_curve) == 100);
 
-struct __declspec(align(4)) snd_game_state // sizeof=0x10
+struct __attribute__((aligned(4))) snd_game_state // sizeof=0x10
 {                                                                             // XREF: snd_local_t/r
         float timescale;                                        // XREF: SNDL_Update(void)+A5/r
                                                                                 // SND_Init(void)+1B9/w ...
@@ -484,7 +484,7 @@ struct SndDriverGlobals // sizeof=0x34
 };
 static_assert(sizeof(SndDriverGlobals) == 52);
 
-struct __declspec(align(4)) snd_enveffect // sizeof=0x20
+struct __attribute__((aligned(4))) snd_enveffect // sizeof=0x20
 {                                                                             // XREF: snd_local_t/r
         unsigned int reverbId;
         float drylevel;

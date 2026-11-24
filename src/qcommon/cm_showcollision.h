@@ -5,7 +5,7 @@ struct winding_t;
 struct cbrush_t;
 struct cplane_s;
 
-struct __declspec(align(4)) ShowCollisionBrushPt // sizeof=0x14
+struct __attribute__((aligned(4))) ShowCollisionBrushPt // sizeof=0x14
 {                                       // XREF: ?CM_ShowSingleBrushCollision@@YAXPBUcbrush_t@@QBMP6AXHPAY02M1@Z@Z/r
     float xyz[3];
     __int16 sideIndex[3];

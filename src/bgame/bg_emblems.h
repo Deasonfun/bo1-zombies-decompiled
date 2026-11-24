@@ -76,7 +76,7 @@ struct EmblemSet // sizeof=0x2C
     __int16 *backgroundLookup;
 };
 
-struct __declspec(align(4)) CompositeEmblemLayer // sizeof=0x20
+struct __attribute__((aligned(4))) CompositeEmblemLayer // sizeof=0x20
 {                                       // XREF: .data:s_emblem/r
                                         // PCachePlayerEmblem/r ...
     __int16 icon;                       // XREF: UI_DrawEmblemSelector(int,int,itemDef_s *,rectDef_s const *,float const * const)+9D/w

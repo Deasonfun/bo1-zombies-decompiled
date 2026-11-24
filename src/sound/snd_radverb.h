@@ -45,7 +45,7 @@ struct snd_rv_params
     unsigned int delayMatrix;
 };
 
-struct __declspec(align(128)) snd_rv_state // sizeof=0x80280
+struct __attribute__((aligned(128))) snd_rv_state // sizeof=0x80280
 {                                       // XREF: SDXA2RadverbEffect/r
     float delayLine[131072];            // XREF: .data:00E1F218/o
                                         // .data:00E1F42C/o ...

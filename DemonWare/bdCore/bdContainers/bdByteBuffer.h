@@ -3,7 +3,7 @@
 #include <DemonWare/bdCore/bdReference/bdReferencable.h>
 #include "bdBitBuffer.h"
 
-struct __declspec(align(2)) bdByteBuffer : bdReferencable // sizeof=0x1C
+struct __attribute__((aligned(2))) bdByteBuffer : bdReferencable // sizeof=0x1C
 {                                       // XREF: bdTaskByteBuffer/r
     unsigned int m_size;
     unsigned __int8 *m_data;

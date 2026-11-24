@@ -218,7 +218,7 @@ struct bpei_database_id // sizeof=0x8
     }
 };
 
-struct __declspec(align(16)) plane_lt // sizeof=0x20
+struct __attribute__((aligned(16))) plane_lt // sizeof=0x20
 {                                       // XREF: ?calc_winding@@YAXABV?$phys_static_array@Uplane_lt@@$0CAA@@@HAAV?$phys_static_array@Vphys_vec3@@$0CAA@@@@Z/r
     phys_vec3 n;
     float d;
@@ -775,7 +775,7 @@ struct phys_memory_heap // sizeof=0x10
 };
 
 template <typename T, int SIZE>
-struct __declspec(align(16)) phys_static_array
+struct __attribute__((aligned(16))) phys_static_array
 {
     char m_buffer[sizeof(T) * SIZE];
     T * m_slot_array;
@@ -905,7 +905,7 @@ public:
     };
     //static_assert(sizeof(T_internal_base) == 8);
 
-    //struct __declspec(align(16)) T_internal : T_internal_base
+    //struct __attribute__((aligned(16))) T_internal : T_internal_base
     struct T_internal : T_internal_base // This struct itself is not align(16), it's whatever `m_data` is
     {
         T m_data;
@@ -1423,7 +1423,7 @@ struct phys_inplace_avl_tree
     }
 };
 
-struct __declspec(align(16)) cached_query_info_t // sizeof=0x30
+struct __attribute__((aligned(16))) cached_query_info_t // sizeof=0x30
 {                                       // XREF: gjk_query_output/r
     phys_vec3 m_query_aabb_min;
     phys_vec3 m_query_aabb_max;
@@ -1481,7 +1481,7 @@ struct __declspec(align(16)) cached_query_info_t // sizeof=0x30
         const phys_vec3 *query_aabb_max);
 };
 
-struct __declspec(align(2)) geom_plane // sizeof=0x30
+struct __attribute__((aligned(2))) geom_plane // sizeof=0x30
 {
     phys_vec3 m_normal;
     phys_vec3 m_arm;

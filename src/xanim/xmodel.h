@@ -97,7 +97,7 @@ struct XModelStreamInfo // sizeof=0x4
         XModelHighMipBounds *highMipBounds;
 };
 
-struct __declspec(align(4)) XBoneInfo // sizeof=0x2C
+struct __attribute__((aligned(4))) XBoneInfo // sizeof=0x2C
 {                                                                             // XREF: XModelDefault/r
         float bounds[2][3];
         float offset[3];

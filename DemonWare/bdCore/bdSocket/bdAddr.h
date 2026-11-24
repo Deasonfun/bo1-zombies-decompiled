@@ -250,7 +250,7 @@ public:
 
 
 #if 0
-struct __declspec(align(4)) bdAddr
+struct __attribute__((aligned(4))) bdAddr
 {
     bdInetAddr    m_address;
     uint16_t      m_port;
@@ -268,7 +268,7 @@ struct __declspec(align(4)) bdAddr
 #endif
 
 // aislopped addr classes
-struct __declspec(align(4)) bdAddr
+struct __attribute__((aligned(4))) bdAddr
 {
     bdInetAddr m_address;
     uint16_t   m_port;
@@ -456,7 +456,7 @@ struct __declspec(align(4)) bdAddr
 
 static_assert(sizeof(bdAddr) == 8, "bdAddr size mismatch");
 
-//struct __declspec(align(4)) bdCommonAddr : bdReferencable // sizeof=0x28
+//struct __attribute__((aligned(4))) bdCommonAddr : bdReferencable // sizeof=0x28
 //{
 //    bdArray<bdAddr> m_localAddrs;
 //    bdAddr m_publicAddr;
@@ -468,7 +468,7 @@ static_assert(sizeof(bdAddr) == 8, "bdAddr size mismatch");
 //    // padding byte
 //};
 
-struct __declspec(align(4)) bdCommonAddr : bdReferencable
+struct __attribute__((aligned(4))) bdCommonAddr : bdReferencable
 {
     bdArray<bdAddr> m_localAddrs;
     bdAddr          m_publicAddr;

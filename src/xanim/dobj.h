@@ -111,7 +111,7 @@ struct DObj // sizeof=0x7C
         };
 };
 
-struct __declspec(align(2)) DObjModel_s // sizeof=0x8
+struct __attribute__((aligned(2))) DObjModel_s // sizeof=0x8
 {                                                                             // XREF: DObjModel/r
                                                                                 // ?DObjArchive@@YAXPAUDObj@@@Z/r ...
         XModel *model;                                            // XREF: BG_UpdatePlayerDObj(int,DObj *,entityState_s *,clientInfo_t *,int)+287/w

@@ -7,7 +7,7 @@ union XAnimPartQuatFrames // sizeof=0x4
     __int16 (*frames2)[2];
 };
 
-struct __declspec(align(4)) XAnimPartQuatDataFrames // sizeof=0x8
+struct __attribute__((aligned(4))) XAnimPartQuatDataFrames // sizeof=0x8
 {                                       // XREF: XAnimPartQuatData/r
     XAnimPartQuatFrames u;
     XAnimDynamicIndices indices;
@@ -30,7 +30,7 @@ struct XAnimPartQuat // sizeof=0xC
     XAnimPartQuatData u;
 };
 
-struct __declspec(align(4)) XAnimPartQuatPtr // sizeof=0x8
+struct __attribute__((aligned(4))) XAnimPartQuatPtr // sizeof=0x8
 {                                       // XREF: ?XAnimLoadFile@@YAPAUXAnimParts@@PBDP6APAXH@Z_N@Z/r
     XAnimPartQuat *quat;                // XREF: XAnimLoadFile(char const *,void * (*)(int),bool)+BD3/r
     unsigned __int8 partIndex;          // XREF: XAnimLoadFile(char const *,void * (*)(int),bool)+799/w
@@ -40,7 +40,7 @@ struct __declspec(align(4)) XAnimPartQuatPtr // sizeof=0x8
     // padding byte
 };
 
-struct __declspec(align(4)) XAnimPartTransPtr // sizeof=0x8
+struct __attribute__((aligned(4))) XAnimPartTransPtr // sizeof=0x8
 {                                       // XREF: ?XAnimLoadFile@@YAPAUXAnimParts@@PBDP6APAXH@Z_N@Z/r
     XAnimPartTrans *trans;              // XREF: XAnimLoadFile(char const *,void * (*)(int),bool)+E13/r
     unsigned __int8 partIndex;          // XREF: XAnimLoadFile(char const *,void * (*)(int),bool)+7AC/w

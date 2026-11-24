@@ -7,7 +7,7 @@ struct XModelPieces;
 struct PhysPreset;
 struct PhysObjUserData;
 
-struct __declspec(align(2)) BreakablePiece // sizeof=0xC
+struct __attribute__((aligned(2))) BreakablePiece // sizeof=0xC
 {                                       // XREF: .data:g_breakablePieces/r
     const XModel *model;                // XREF: DynEntPieces_AddDrawSurfs(int)+8D/r
                                         // DynEntPieces_SpawnPhysicsModel(int,XModel const *,float const * const,float const * const,float const (* const)[3],float const * const,float const * const,PhysPreset *)+268/w

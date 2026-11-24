@@ -38,7 +38,7 @@ struct playlistEntry // sizeof=0x14
     int ignore;
 };
 
-struct __declspec(align(4)) playlistGametype // sizeof=0x14
+struct __attribute__((aligned(4))) playlistGametype // sizeof=0x14
 {                                       // XREF: .data:gametypes/r
     const char *scriptName;             // XREF: Playlist_ParsePlaylists(char const *)+2D0/r
                                         // Playlist_ParsePlaylists(char const *)+3C1/w ...

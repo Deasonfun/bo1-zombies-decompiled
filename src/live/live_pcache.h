@@ -1,7 +1,7 @@
 #pragma once
 #include <client/cl_compositing.h>
 
-struct __declspec(align(8)) PCacheComponent // sizeof=0x20
+struct __attribute__((aligned(8))) PCacheComponent // sizeof=0x20
 {                                       // XREF: PCachePublicProfile/r
                                         // PCachePlayerEmblem/r
     unsigned __int64 xuid;

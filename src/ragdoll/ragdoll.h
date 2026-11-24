@@ -82,7 +82,7 @@ struct JointDef // sizeof=0x54
     float axisFriction[3];
 };
 
-struct __declspec(align(4)) RagdollDef // sizeof=0xF08
+struct __attribute__((aligned(4))) RagdollDef // sizeof=0xF08
 {
     bool inUse;
     bool bound;
@@ -118,7 +118,7 @@ struct BoneOrientation // sizeof=0x20
     float orientation[4];
 };
 
-struct __declspec(align(4)) LerpBone // sizeof=0x8
+struct __attribute__((aligned(4))) LerpBone // sizeof=0x8
 {                                       // XREF: RagdollBody/r
     int parentBone;
     unsigned __int8 animBone;

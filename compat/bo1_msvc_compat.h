@@ -2,8 +2,16 @@
 #ifndef BO1_MSVC_COMPAT_H
 #define BO1_MSVC_COMPAT_H
 
-#include <stddef.h>
-#include <float.h>   // FLT_MAX / DBL_MAX used by the decompiled math code  // offsetof, size_t: used by the layout static_asserts (C header: also pulled into C TUs)
+#include <stddef.h>  // offsetof, size_t (C header on purpose: this file is also force-included into C TUs)
+#include <float.h>   // FLT_MAX / DBL_MAX
+#include <string.h>  // strncat/strncpy: MSVC pulled these in via <windows.h>
+
+#ifdef __cplusplus
+#include <algorithm>
+#include <new>       // placement new: DemonWare's containers do `new (&slot) T(value);`
+using std::max;  // the decompiled code calls unqualified min()/max() (Windows.h macros on MSVC)
+using std::min;
+#endif
 
 /* MSVC integer type keywords (used pervasively by the decompiled code).
    These must be macros, not typedefs: the source writes things like `unsigned __int8 dx;` and

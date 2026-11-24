@@ -35,7 +35,7 @@ struct snd_stream_file // sizeof=0x120
     unsigned __int64 base_offset;
 };
 
-struct __declspec(align(8)) snd_pack_file // sizeof=0x140
+struct __attribute__((aligned(8))) snd_pack_file // sizeof=0x140
 {                                       // XREF: .data:snd_pack_file * g_snd_pack_files/r
     snd_stream_file file;
     PackIndex index;
@@ -45,7 +45,7 @@ struct __declspec(align(8)) snd_pack_file // sizeof=0x140
     // padding byte
 };
 
-struct __declspec(align(8)) snd_stream // sizeof=0x190
+struct __attribute__((aligned(8))) snd_stream // sizeof=0x190
 {
     char filename[260];
     snd_asset header;
@@ -90,7 +90,7 @@ struct snd_stream_request // sizeof=0x110
     snd_buffer *buffer;                 // XREF: Snd_StreamUpdate(void)+118/w
 };
 
-struct __declspec(align(8)) scoped_performance_error // sizeof=0x18
+struct __attribute__((aligned(8))) scoped_performance_error // sizeof=0x18
 {                                       // XREF: ?Snd_StreamOpen@@YAXIPBD_NIPAD@Z/r
                                         // ?Snd_StreamClose@@YAXI@Z/r ...
     long double threshold;              // XREF: Snd_StreamOpen(uint,char const *,bool,uint,char *)+E/w

@@ -42,7 +42,7 @@ struct FxMarkTri // sizeof=0xC
                                         // std::_Insertion_sort1<FxMarkTri *,bool (*)(FxMarkTri const &,FxMarkTri const &),FxMarkTri>(FxMarkTri *,FxMarkTri *,bool (*)(FxMarkTri const &,FxMarkTri const &),FxMarkTri *)+91/r ...
 };
 
-struct __declspec(align(4)) MarkInfoCollidedDObj // sizeof=0xC
+struct __attribute__((aligned(4))) MarkInfoCollidedDObj // sizeof=0xC
 {                                       // XREF: MarkInfo/r
     DObj *dObj;
     cpose_t *pose;
@@ -69,7 +69,7 @@ struct MarkClipPlaneSet // sizeof=0xB4
 
 struct FxMarkPoint;
 
-struct __declspec(align(4)) MarkInfoCollidedBModel // sizeof=0xC
+struct __attribute__((aligned(4))) MarkInfoCollidedBModel // sizeof=0xC
 {                                       // XREF: MarkInfo/r
     GfxBrushModel *brushModel;
     cpose_t *pose;
@@ -93,7 +93,7 @@ struct FxModelMarkPoint // sizeof=0x18
                                         // R_MarkModelCoreCallback_0_+B7/o
 };
 
-struct __declspec(align(4)) MarkInfo // sizeof=0x4AC
+struct __attribute__((aligned(4))) MarkInfo // sizeof=0x4AC
 {                                       // XREF: FX_ImpactMark_Generate/r
     float origin[3];
     float localOrigin[3];

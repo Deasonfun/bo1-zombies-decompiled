@@ -39,7 +39,7 @@ struct streams_t // sizeof=0x1434
     int currentMessageIndex;
 };
 
-struct __declspec(align(4)) ticker_t // sizeof=0x656C
+struct __attribute__((aligned(4))) ticker_t // sizeof=0x656C
 {                                       // XREF: .data:s_ticker/r
     streams_t streams[5];               // XREF: LiveTicker_DumpTickerInternal(void)+60/r
                                         // LiveTicker_InitializeInternal(void)+46/w ...

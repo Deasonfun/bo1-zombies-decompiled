@@ -5,7 +5,7 @@
 #include <physics/physconstraints_load_obj.h>
 #include <clientscript/cscr_variable.h>
 
-struct __declspec(align(16)) mover_info_t // sizeof=0xC0
+struct __attribute__((aligned(16))) mover_info_t // sizeof=0xC0
 {
     phys_mat44 m_mat;
     phys_mat44 m_prev_mat;

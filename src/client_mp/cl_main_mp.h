@@ -391,7 +391,7 @@ struct XNADDR // sizeof=0x19
     unsigned __int8 addrBuff[25];             // XREF: SND_SurfaceTypeToReflectance+19C/o
 };
 
-struct __declspec(align(4)) serverInfo_t // sizeof=0x178
+struct __attribute__((aligned(4))) serverInfo_t // sizeof=0x178
 {                                                                             // XREF: .data:s_quickmatchCandidates/r
         XNADDR xnaddr;                                            // XREF: SND_SurfaceTypeToReflectance+19C/o
         bdSecurityKey xnkey;                                // XREF: CL_LanConnect_f+13/o
@@ -720,7 +720,7 @@ struct clientStatic_t // sizeof=0x1CF2800
 };
 
 
-struct __declspec(align(8)) clientConnection_t // sizeof=0xAFF48
+struct __attribute__((aligned(8))) clientConnection_t // sizeof=0xAFF48
 {
         int qport;
         int clientNum;

@@ -81,7 +81,7 @@ inline customClass_t operator++(customClass_t &t, int)
     return old;
 }
 
-struct __declspec(align(4)) itemInfo_t // sizeof=0x128
+struct __attribute__((aligned(4))) itemInfo_t // sizeof=0x128
 {                                       // XREF: unlockableItemsData/r
     int index;                          // XREF: BG_UnlockablesBuildItemListForGroupForWeaponTable(itemGroup_t)+70/r
                                         // BG_UnlockablesBuildItemListForGroupForWeaponTable(itemGroup_t)+A5/r

@@ -52,7 +52,7 @@ struct vehicle_node_t // sizeof=0x44
     };
 };
 
-struct __declspec(align(2)) vehicle_custom_path_t // sizeof=0x202
+struct __attribute__((aligned(2))) vehicle_custom_path_t // sizeof=0x202
 {                                       // XREF: .data:vehicle_custom_path_t * gCustomPaths/r
     __int16 pathOrder[128];
     __int16 pathLinkIdx[128];
@@ -85,7 +85,7 @@ struct vehicle_pathpos_t // sizeof=0xDC
     float customGoalDir[3];
 };
 
-struct __declspec(align(4)) vn_field_t // sizeof=0x14
+struct __attribute__((aligned(4))) vn_field_t // sizeof=0x14
 {                                       // XREF: .data:vn_fields/r
     const char *name;
     int ofs;

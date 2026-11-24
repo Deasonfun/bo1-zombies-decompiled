@@ -20,7 +20,7 @@ struct LerpEntityStateLoopFx // sizeof=0x8
         int period;
 };
 
-struct __declspec(align(4)) LerpEntityStateActor // sizeof=0x14
+struct __attribute__((aligned(4))) LerpEntityStateActor // sizeof=0x14
 {                                                                             // XREF: LerpEntityStateTypeUnion/r
         // LerpEntityStateActor::<unnamed_type_index> index;
         union //LerpEntityStateActor_unnamed_type_index // sizeof=0x4
@@ -49,7 +49,7 @@ struct LerpEntityStatePrimaryLight // sizeof=0x14
         float cosHalfFovInner;
 };
 
-struct __declspec(align(4)) LerpEntityStatePlayer // sizeof=0x1C
+struct __attribute__((aligned(4))) LerpEntityStatePlayer // sizeof=0x1C
 {                                                                             // XREF: LerpEntityStateTypeUnion/r
         float leanf;
         int movementDir;
@@ -76,7 +76,7 @@ struct LerpEntityStateVehicleGunnerAngles // sizeof=0x4
 
 
 
-struct __declspec(align(2)) LerpEntityStateVehicle // sizeof=0x20
+struct __attribute__((aligned(2))) LerpEntityStateVehicle // sizeof=0x20
 {                                                                             // XREF: LerpEntityStateTypeUnion/r
         float steerYaw;
         float bodyRoll;
@@ -289,7 +289,7 @@ struct vehicleState_t // sizeof=0x8
         unsigned __int8 attachTagIndex[2];
 };
 
-struct __declspec(align(4)) entityState_s // sizeof=0xE0
+struct __attribute__((aligned(4))) entityState_s // sizeof=0xE0
 {                                                                             // XREF: .data:entityState_s g_defaultEntityState/r
                                                                                 // snapshot_s/r ...
         int number;                                                 // XREF: Demo_GenerateUncompressedSnapshot(int,msg_t *,int,int,int,int,int,bool)+4E1/r

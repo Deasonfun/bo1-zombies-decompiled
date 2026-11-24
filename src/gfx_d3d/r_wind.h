@@ -11,7 +11,7 @@ struct GfxCustomWind // sizeof=0x1C
                                         // RB_SetCustomWindConstants(GfxCmdBufSourceState *,float const * const)+BE/r ...
 };
 
-struct __declspec(align(8)) WindState // sizeof=0x130
+struct __attribute__((aligned(8))) WindState // sizeof=0x130
 {                                       // XREF: .data:frontendWind/r
                                         // .data:backendWind/r
     float windDirection[3];             // XREF: R_InitWind(void)+10/w

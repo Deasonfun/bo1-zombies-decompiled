@@ -56,7 +56,7 @@ struct PerFrameFoliageInfo // sizeof=0x34C
     }
 };
 
-struct __declspec(align(4)) DrawStateWorkerSharedBuffer // sizeof=0x1390
+struct __attribute__((aligned(4))) DrawStateWorkerSharedBuffer // sizeof=0x1390
 {                                       // XREF: .data:DrawStateWorkerSharedBuffer g_drawStateWorkerSharedBuffer/r
     unsigned __int16 visibleDynSModelList[2048];
     PerFrameFoliageInfo frameInfo;      // XREF: R_DynSModelBuildClientView(DynSModelClient const *,DynSModelClientView *,DynSModelGfxState *)+62/o
@@ -112,7 +112,7 @@ struct GrassPersistForce // sizeof=0x3C
     GrassPersistForce::ShakeForceState shakeForceState;
 };
 
-struct __declspec(align(4)) ClientFoliageInfo // sizeof=0x888
+struct __attribute__((aligned(4))) ClientFoliageInfo // sizeof=0x888
 {                                       // XREF: .data:ClientFoliageInfo * g_foliageInfo/r
     PerFrameFoliageInfo perFrame[2];
     GrassPersistForce persistantForces[8];

@@ -176,7 +176,7 @@ struct cbrushside_t // sizeof=0xC
     // trace_sphere_through_brush(float const * const,float const * const,float &,float,cbrush_t const *,float * const,int &,clipMap_t *)+5A6/w
 };
 
-struct __declspec(align(4)) cLeaf_s // sizeof=0x2C
+struct __attribute__((aligned(4))) cLeaf_s // sizeof=0x2C
 {                                       // XREF: cmodel_t/r cLeaf_t/r
     unsigned __int16 firstCollAabbIndex;
     unsigned __int16 collAabbCount;
@@ -246,7 +246,7 @@ struct leafList_s // sizeof=0x2C
     // CM_BoxLeafnums(float const * const,float const * const,ushort *,int,int *)+86/r ...
 };
 
-struct __declspec(align(8)) cbrush_t // sizeof=0x60
+struct __attribute__((aligned(8))) cbrush_t // sizeof=0x60
 {                                                                             // XREF: .data:g_box_brush/r
     float mins[3];
     int contents;

@@ -212,7 +212,7 @@ struct demoConnectedPlayersInfo // sizeof=0x18
                                                                                 // Demo_GetConnectionTimeInfoForPlayer(int,int *,int *)+6F/r ...
 };
 
-struct __declspec(align(4)) demoDefaultBookmarkInfo // sizeof=0xC
+struct __attribute__((aligned(4))) demoDefaultBookmarkInfo // sizeof=0xC
 {                                                                             // XREF: demoMetaInfo/r
         unsigned __int8 type;                             // XREF: Demo_AddBookmark(int,int,int,int)+23/w
                                                                                 // Demo_AddBookmark(int,int,int,int)+5C/r ...
@@ -320,7 +320,7 @@ struct demoTagPlayers // sizeof=0xF8
         unsigned __int64 playerXuids[30];
 };
 
-struct __declspec(align(8)) screenshotMetaInfo // sizeof=0x348
+struct __attribute__((aligned(8))) screenshotMetaInfo // sizeof=0x348
 {                                                                             // XREF: demoPlayback/r
         demoTagPlayers screenshotPlayers;
         char gameType[256];
@@ -360,7 +360,7 @@ struct demoGameSettings // sizeof=0x6
                                                                                 // Demo_IsCustomGameMode(void):loc_9BDBD3/r ...
 };
 
-struct __declspec(align(2)) demoHeader // sizeof=0x10
+struct __attribute__((aligned(2))) demoHeader // sizeof=0x10
 {                                                                             // XREF: demoMain/r
         int version;                                                // XREF: Demo_StartRecord_f(void)+BA/w
                                                                                 // Demo_ReadHeader(void)+10/w ...
@@ -411,7 +411,7 @@ struct UnarchivedMatchState // sizeof=0x30
                                                                                 // GScr_SetMatchTalkFlag+104/w ...
 };
 
-struct __declspec(align(64)) MatchState // sizeof=0x80
+struct __attribute__((aligned(64))) MatchState // sizeof=0x80
 {                                                                             // XREF: snapshot_s/r
                                                                                 // clientActive_t/r ...
         int index;                                                    // XREF: G_PopulateMatchState+3/w
@@ -527,7 +527,7 @@ struct clipSegment // sizeof=0x120
         demoTagPlayers taggedPlayers;
 };
 
-struct __declspec(align(4)) demoPlayback // sizeof=0x12DEE0
+struct __attribute__((aligned(4))) demoPlayback // sizeof=0x12DEE0
 {
         bool overridePause;
         // padding byte
@@ -636,7 +636,7 @@ struct demoProfile // sizeof=0x40
 };
 
 
-struct __declspec(align(128)) demoMain // sizeof=0xB0B00
+struct __attribute__((aligned(128))) demoMain // sizeof=0xB0B00
 {                                                                             // XREF: .data:demoMain demo/r
         char demoName[128];
         int demoFileHandle;                                 // XREF: Demo_Forward_f(void)+329/r
@@ -868,7 +868,7 @@ struct dwFileShareReadFileTask // sizeof=0x878
         void (__cdecl *failureCallback)(dwFileShareReadFileTask *);
 };
 
-struct __declspec(align(8)) demoRecordedFileUploadInfo // sizeof=0x5D8
+struct __attribute__((aligned(8))) demoRecordedFileUploadInfo // sizeof=0x5D8
 {
     unsigned __int64 fileID;
     char metaData[512];                 // XREF: Demo_StreamingSuccessCallback(int,unsigned __int64)+205/o

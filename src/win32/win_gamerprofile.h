@@ -6,7 +6,7 @@ enum profileWriteState_t : __int32
     PROFILE_WRITE_IF_CHANGED = 0x1,
 };
 
-struct __declspec(align(2)) GamerSettingState // sizeof=0xCC4
+struct __attribute__((aligned(2))) GamerSettingState // sizeof=0xCC4
 {                                       // XREF: .data:gamerSettings/r
                                         // ?GamerProfile_UpdateProfileFromDvars@@YAXHW4profileWriteState_t@@@Z/r
     bool isProfileLoggedIn;             // XREF: GamerProfile_IsProfileLoggedIn(int)+42/r

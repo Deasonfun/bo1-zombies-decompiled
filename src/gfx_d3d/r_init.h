@@ -6,7 +6,7 @@
 
 #define MAX_TOTAL_ENT_COUNT 0x2000
 
-struct __declspec(align(4)) vidConfig_t // sizeof=0x38
+struct __attribute__((aligned(4))) vidConfig_t // sizeof=0x38
 {                                                                             // XREF: .data:vidConfig_t vidConfig/r
         unsigned int sceneWidth;                        // XREF: R_StoreWindowSettings+3B/w
                                                                                 // R_StoreWindowSettings+23E/r ...
@@ -55,7 +55,7 @@ struct GfxWindowTarget // sizeof=0x10
                                         // R_FinishAttachingToWindow+99/w ...
 };
 
-struct __declspec(align(8)) DxGlobals // sizeof=0x2D00
+struct __attribute__((aligned(8))) DxGlobals // sizeof=0x2D00
 {                                       // XREF: .data:DxGlobals dx/r
     HINSTANCE__ *hinst;
     IDirect3D9 *d3d9;                   // XREF: DB_TryLoadXFileInternal+554/r
@@ -294,7 +294,7 @@ struct r_global_permap_assets_t // sizeof=0xC
     Material *transportedFXMaterial;    // XREF: R_InitAssets_PostMapFastfileLoad(void)+F/w
 };
 
-struct __declspec(align(128)) r_global_permanent_t // sizeof=0x4300
+struct __attribute__((aligned(128))) r_global_permanent_t // sizeof=0x4300
 {                                       // XREF: .data:r_global_permanent_t rgp/r
     Material *sortedMaterials[4096];    // XREF: GDT_RemoteMaterialUpdate+2A1/r
                                         // Material_Add+BA/w ...
@@ -668,7 +668,7 @@ struct GfxLodRamp // sizeof=0xC
     float appliedInvScale;
 };
 
-struct __declspec(align(4)) GfxLodParms // sizeof=0x38
+struct __attribute__((aligned(4))) GfxLodParms // sizeof=0x38
 {                                       // XREF: r_globals_t/r
                                         // r_globals_t/r
     float origin[3];
@@ -686,7 +686,7 @@ struct __declspec(align(4)) GfxLodParms // sizeof=0x38
     // padding byte
 };
 
-struct __declspec(align(8)) r_globals_t // sizeof=0x10A10
+struct __attribute__((aligned(8))) r_globals_t // sizeof=0x10A10
 {                                       // XREF: .data:r_globals_t rg/r
     GfxViewParms identityViewParms;     // XREF: R_InitGlobalStructs+BD/o
                                         // R_InitGlobalStructs+CA/o ...
@@ -794,7 +794,7 @@ struct __declspec(align(8)) r_globals_t // sizeof=0x10A10
     // padding byte
 };
 
-struct __declspec(align(4)) GfxMetrics // sizeof=0x28
+struct __attribute__((aligned(4))) GfxMetrics // sizeof=0x28
 {                                       // XREF: .data:GfxMetrics gfxMetrics/r
     unsigned __int16 cubemapShotRes;    // XREF: R_BeginCubemapShot(int,int)+CC/w
                                         // R_CopyCubemapShot+45/r ...

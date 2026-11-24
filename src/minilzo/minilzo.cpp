@@ -1534,17 +1534,17 @@ extern "C" {
 #elif (LZO_CC_IBMC >= 700)
 #  define __lzo_noinline        __attribute__((__noinline__))
 #elif (LZO_CC_INTELC_MSC && (__INTEL_COMPILER >= 600))
-#  define __lzo_noinline        __declspec(noinline)
+#  define __lzo_noinline        __attribute__((noinline))
 #elif (LZO_CC_INTELC_GNUC && (__INTEL_COMPILER >= 800))
 #  define __lzo_noinline        __attribute__((__noinline__))
 #elif (LZO_CC_ARMCC_GNUC || LZO_CC_CLANG || LZO_CC_LLVM || LZO_CC_PATHSCALE)
 #  define __lzo_noinline        __attribute__((__noinline__))
 #elif (LZO_CC_MSC && (_MSC_VER >= 1300))
-#  define __lzo_noinline        __declspec(noinline)
+#  define __lzo_noinline        __attribute__((noinline))
 #elif (LZO_CC_MWERKS && (__MWERKS__ >= 0x3200) && (LZO_OS_WIN32 || LZO_OS_WIN64))
 #  if defined(__cplusplus)
 #  else
-#    define __lzo_noinline      __declspec(noinline)
+#    define __lzo_noinline      __attribute__((noinline))
 #  endif
 #elif (LZO_CC_PGI >= 0x0d0a00ul)
 #  define __lzo_noinline        __attribute__((__noinline__))
@@ -1651,13 +1651,13 @@ extern "C" {
 #if (LZO_CC_GNUC >= 0x030300ul)
 #  define __lzo_nothrow         __attribute__((__nothrow__))
 #elif (LZO_CC_INTELC_MSC && (__INTEL_COMPILER >= 450)) && defined(__cplusplus)
-#  define __lzo_nothrow         __declspec(nothrow)
+#  define __lzo_nothrow         
 #elif (LZO_CC_INTELC_GNUC && (__INTEL_COMPILER >= 900))
 #  define __lzo_nothrow         __attribute__((__nothrow__))
 #elif (LZO_CC_ARMCC_GNUC || LZO_CC_CLANG || LZO_CC_LLVM || LZO_CC_PATHSCALE)
 #  define __lzo_nothrow         __attribute__((__nothrow__))
 #elif (LZO_CC_MSC && (_MSC_VER >= 1200)) && defined(__cplusplus)
-#  define __lzo_nothrow         __declspec(nothrow)
+#  define __lzo_nothrow         
 #endif
 #endif
 #if defined(__lzo_nothrow)
@@ -1761,11 +1761,11 @@ extern "C" {
 #elif (LZO_CC_CLANG && (LZO_CC_CLANG < 0x020800ul)) && defined(__cplusplus)
 #elif (LZO_CC_CILLY || LZO_CC_PCC)
 #elif (LZO_CC_INTELC_MSC) || (LZO_CC_MSC && (_MSC_VER >= 1300))
-#  define __lzo_struct_align16(s)       struct __declspec(align(16)) s {
+#  define __lzo_struct_align16(s)       struct __attribute__((aligned(16))) s {
 #  define __lzo_struct_align16_end()    };
-#  define __lzo_struct_align32(s)       struct __declspec(align(32)) s {
+#  define __lzo_struct_align32(s)       struct __attribute__((aligned(32))) s {
 #  define __lzo_struct_align32_end()    };
-#  define __lzo_struct_align64(s)       struct __declspec(align(64)) s {
+#  define __lzo_struct_align64(s)       struct __attribute__((aligned(64))) s {
 #  define __lzo_struct_align64_end()    };
 #elif (LZO_CC_ARMCC || LZO_CC_CLANG || LZO_CC_GNUC || (LZO_CC_IBMC >= 700) || LZO_CC_INTELC_GNUC || LZO_CC_LLVM || LZO_CC_PATHSCALE)
 #  define __lzo_struct_align16(s)       struct s {

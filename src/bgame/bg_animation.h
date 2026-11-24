@@ -166,7 +166,7 @@ struct animConditionTable_t // sizeof=0x10
     int maxValue;
 };
 
-struct __declspec(align(8)) animation_s // sizeof=0x78
+struct __attribute__((aligned(8))) animation_s // sizeof=0x78
 {                                                                             // XREF: animScriptData_t/r
                                                                                 // animation_t/r
     char name[64];
@@ -233,7 +233,7 @@ struct animScript_t // sizeof=0x204
     animScriptItem_t *items[128];
 };
 
-struct __declspec(align(8)) animScriptData_t // sizeof=0x8D388
+struct __attribute__((aligned(8))) animScriptData_t // sizeof=0x8D388
 {                                       // XREF: bgsAnim_s/r
     animation_s animations[1024];
     unsigned int numAnimations;

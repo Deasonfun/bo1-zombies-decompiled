@@ -36,7 +36,7 @@ struct archivedSnapshot_s // sizeof=0x8
     int size;
 };
 
-struct __declspec(align(8)) cachedClient_s // sizeof=0x2780
+struct __attribute__((aligned(8))) cachedClient_s // sizeof=0x2780
 {                                       // XREF: cachedClient_t/r
     int playerStateExists;
     // padding byte
@@ -51,7 +51,7 @@ struct __declspec(align(8)) cachedClient_s // sizeof=0x2780
     // padding byte
 };
 
-struct __declspec(align(4)) challenge_t // sizeof=0x70
+struct __attribute__((aligned(4))) challenge_t // sizeof=0x70
 {                                       // XREF: serverStatic_t/r
     netadr_t adr;
     int challenge;                      // XREF: SV_DirectConnect(netadr_t)+325/r
@@ -77,7 +77,7 @@ struct tempBanSlot_t // sizeof=0x8
                                         // SV_BanGuidBriefly(int)+21/w ...
 };
 
-struct __declspec(align(128)) serverStatic_t // sizeof=0x1C880
+struct __attribute__((aligned(128))) serverStatic_t // sizeof=0x1C880
 {                                       // XREF: .data:serverStatic_t svs/r
     cachedSnapshot_t *cachedSnapshotFrames;
                                         // XREF: SV_AllocateClientMemory(HunkUser *,int,int)+147/w
@@ -387,7 +387,7 @@ struct svEntity_s // sizeof=0x168
     float linkmax[3];
 };
 
-struct __declspec(align(4)) server_t // sizeof=0x5C28C
+struct __attribute__((aligned(4))) server_t // sizeof=0x5C28C
 {                                       // XREF: .data:server_t sv/r
     serverState_t state;                // XREF: SV_MapRestart(int)+274/w
                                         // SV_ShutdownGameProgs(void)+8/w ...

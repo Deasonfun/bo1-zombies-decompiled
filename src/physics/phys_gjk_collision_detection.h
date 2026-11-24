@@ -60,7 +60,7 @@ struct dynamic_ent_aa : phys_auto_activate_callback // sizeof=0xC
     void auto_activate(broad_phase_info *bpi_impactor);
 };
 
-struct __declspec(align(8)) gjk_entity_info_t // sizeof=0x50
+struct __attribute__((aligned(8))) gjk_entity_info_t // sizeof=0x50
 {
     enum ENTITY_TYPE : __int32
     {                                       // XREF: gjk_entity_info_t/r

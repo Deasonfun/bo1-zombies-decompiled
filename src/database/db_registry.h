@@ -114,7 +114,7 @@ struct XZone // sizeof=0x40
     XBlock blocks[7];
 };
 
-struct __declspec(align(4)) XZoneName // sizeof=0x50
+struct __attribute__((aligned(4))) XZoneName // sizeof=0x50
 {                                       // XREF: .data:g_zoneNames/r
     char name[64];                      // XREF: DB_LinkXAssetEntry+236/r
                                         // DB_LinkXAssetEntry+A1E/r ...

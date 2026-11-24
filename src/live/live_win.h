@@ -13,7 +13,7 @@ enum EUserTier : __int32
     USER_TIER_ENEMY     = 0x29A,
 };
 
-struct __declspec(align(8)) PlayerRank // sizeof=0x10
+struct __attribute__((aligned(8))) PlayerRank // sizeof=0x10
 {                                       // XREF: Live_UpdatePerformanceValuesComplete/r
     unsigned __int64 xuid;              // XREF: Live_UpdatePerformanceValuesComplete+F3/r
                                         // Live_UpdatePerformanceValuesComplete+FB/r
@@ -24,7 +24,7 @@ struct __declspec(align(8)) PlayerRank // sizeof=0x10
     // padding byte
 };
 
-struct __declspec(align(8)) recentServer_t // sizeof=0x10
+struct __attribute__((aligned(8))) recentServer_t // sizeof=0x10
 {                                       // XREF: .data:s_recentServers/r
     unsigned __int64 serverID;          // XREF: Live_FindRecentServers(void)+84/r
                                         // Live_SaveRecentServers(void)+31/r ...

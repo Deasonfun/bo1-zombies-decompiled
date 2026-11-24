@@ -82,7 +82,7 @@ struct Glasses // sizeof=0x38
     unsigned int numIndices;
 };
 
-struct __declspec(align(8)) GlassTimer // sizeof=0x10
+struct __attribute__((aligned(8))) GlassTimer // sizeof=0x10
 {                                       // XREF: ?Triangulate@Triangles@GlassShard@@QAE_NXZ/r
                                         // ?Shatter@GlassShard@@QAEHQAPAU1@H@Z/r ...
     unsigned __int64 start;             // XREF: ShardGroup::GenerateVerts(bool,int)+2F5/w

@@ -45,7 +45,7 @@ struct CEntTurretAngles // sizeof=0x8
         float yaw;
 };
 
-struct __declspec(align(4)) CEntTurretInfo // sizeof=0x20
+struct __attribute__((aligned(4))) CEntTurretInfo // sizeof=0x20
 {                                                                             // XREF: $251974A72D8ACF7EC8C19B3B5F3F224B/r
         //$4EE5A6C5EBB6111004F076A4831D37E2 ___u0;
         union //$4EE5A6C5EBB6111004F076A4831D37E2 // sizeof=0x8
@@ -189,7 +189,7 @@ struct XAnimTree_s;
 struct Destructible;
 struct NitrousVehicle;
 
-struct __declspec(align(4)) cLinkInfo_s // sizeof=0x48
+struct __attribute__((aligned(4))) cLinkInfo_s // sizeof=0x48
 {                                                                             // XREF: cLinkInfo_t/r
         float axis[4][3];
         int linkEnt;
@@ -363,7 +363,7 @@ union hudelem_color_t // sizeof=0x4
     int rgba;
 };
 
-struct __declspec(align(4)) hudelem_s // sizeof=0x70
+struct __attribute__((aligned(4))) hudelem_s // sizeof=0x70
 {                                                                             // XREF: .data:g_dummyHudCurrent/r
                                                                                 // .data:g_dummyHudCurrent_0/r ...
         float x;
@@ -430,7 +430,7 @@ enum OffhandPrimaryClass : __int32
 };
 
 
-struct __declspec(align(4)) PlayerHeldWeapon // sizeof=0x18
+struct __attribute__((aligned(4))) PlayerHeldWeapon // sizeof=0x18
 {                                                                             // XREF: playerState_s/r
         unsigned int weapon;
         unsigned __int8 model;
@@ -751,7 +751,7 @@ struct lerpFrame_t // sizeof=0x34
         int oldFrameSnapshotTime;
 };
 
-struct __declspec(align(4)) clientInfo_t // sizeof=0x5C8
+struct __attribute__((aligned(4))) clientInfo_t // sizeof=0x5C8
 {                                                                             // XREF: bgs_t/r corpseInfo_t/r
         int infoValid;                                            // XREF: G_RunFrame(int)+906/r
         int nextValid;

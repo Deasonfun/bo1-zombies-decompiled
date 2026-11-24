@@ -32,6 +32,13 @@ struct SmallAllocatorTemplate//<GlassPhysics * *> // sizeof=0x4
         : alloc(other.alloc) {
     }
 
+    // std::list compares allocators in some code paths; a stateless-by-pointer allocator is equal to
+    // itself and to copies sharing the same SmallAllocator.
+    template<class U>
+    bool operator==(const SmallAllocatorTemplate<U> &o) const noexcept { return alloc == o.alloc; }
+    template<class U>
+    bool operator!=(const SmallAllocatorTemplate<U> &o) const noexcept { return alloc != o.alloc; }
+
     T *allocate(std::size_t n)
     {
         return reinterpret_cast<T *>(alloc->Allocate(sizeof(T) * n));

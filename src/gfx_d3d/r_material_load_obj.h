@@ -164,7 +164,7 @@ struct ShaderVaryingDef // sizeof=0x8
     bool isSpecialFragmentRegister;
 };
 
-struct __declspec(align(4)) ShaderUniformDef // sizeof=0x10
+struct __attribute__((aligned(4))) ShaderUniformDef // sizeof=0x10
 {                                       // XREF: ShaderParameterSet/r
     ShaderParamType type;
     const char *name;
@@ -210,7 +210,7 @@ struct GfxAssembledShaderText // sizeof=0x8418
     GfxAssembledShaderTextFile files[128];
 };
 
-struct __declspec(align(4)) ShaderIndexRange // sizeof=0xC
+struct __attribute__((aligned(4))) ShaderIndexRange // sizeof=0xC
 {                                       // XREF: ShaderArgumentDest/r
     unsigned int first;                 // XREF: Material_ParseShaderArguments+354/w
     unsigned int count;                 // XREF: Material_ParseShaderArguments+35A/w

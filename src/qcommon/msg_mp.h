@@ -30,7 +30,7 @@ enum netFieldTypes_t : __int32
     NET_FIELD_TYPE_COUNT           = 0x6,
 };
 
-struct __declspec(align(4)) msg_bookmark_t // sizeof=0x18
+struct __attribute__((aligned(4))) msg_bookmark_t // sizeof=0x18
 {                                                                             // XREF: demoKeyFrame/r
                                                                                 // ?Demo_ProcessPlayback@@YAXXZ/r
         int overflowed;
@@ -102,7 +102,7 @@ struct archivedEntity_s // sizeof=0x100
                                                                                 // SV_ArchiveSnapshot(msg_t *)+87F/r ...
 };
 
-struct __declspec(align(2)) usercmd_s // sizeof=0x34
+struct __attribute__((aligned(2))) usercmd_s // sizeof=0x34
 {                                                                             // XREF: clientSession_t/r
                                                                                 // clientSession_t/r ...
         int serverTime;                                         // XREF: CG_CalcVehicleViewValues(int)+1543/r

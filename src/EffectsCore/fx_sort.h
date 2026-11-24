@@ -1,7 +1,7 @@
 #pragma once
 #include <gfx_d3d/fxprimitives.h>
 
-struct __declspec(align(4)) FxInsertSortElem // sizeof=0x14
+struct __attribute__((aligned(4))) FxInsertSortElem // sizeof=0x14
 {                                       // XREF: FX_SortSpriteElemIntoEffect/r
     int defSortOrder;                   // XREF: FX_SortSpriteElemIntoEffect+70/r
     float distToCamSq;

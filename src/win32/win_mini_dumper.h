@@ -2,7 +2,7 @@
 
 #include <Windows.h>
 
-struct __declspec(align(4)) miniDumper // sizeof=0x314
+struct __attribute__((aligned(4))) miniDumper // sizeof=0x314
 {                                       // XREF: .data:g_miniDumper/r
     _EXCEPTION_POINTERS *m_pExceptionInfo;
     char m_szMiniDumpPath[260];

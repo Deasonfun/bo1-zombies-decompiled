@@ -127,7 +127,7 @@ struct pulse_sum_normal : phys_link_list_base<pulse_sum_normal> // sizeof=0xA0
         float max_penalty_restitution_vel);
 };
 
-struct __declspec(align(8)) pulse_sum_wheel : phys_link_list_base<pulse_sum_wheel> // sizeof=0xC0
+struct __attribute__((aligned(8))) pulse_sum_wheel : phys_link_list_base<pulse_sum_wheel> // sizeof=0xC0
 {
     // padding byte
     // padding byte
@@ -314,7 +314,7 @@ struct pulse_sum_contact : phys_link_list_base<pulse_sum_contact> // sizeof=0x60
     void SOLVER_solver_intermediate(float delta_t);
 };
 
-struct __declspec(align(16)) pulse_sum_contact_point // sizeof=0xD0
+struct __attribute__((aligned(16))) pulse_sum_contact_point // sizeof=0xD0
 {
     phys_vec3 m_b1_r;
     phys_vec3 m_b2_r;
@@ -382,7 +382,7 @@ struct pulse_sum_constraint_solver // sizeof=0x84
         float m_delta_t;
     };
 
-    struct __declspec(align(16)) temp_user_rigid_body : user_rigid_body, phys_link_list_base<pulse_sum_constraint_solver::temp_user_rigid_body> // sizeof=0x1D0
+    struct __attribute__((aligned(16))) temp_user_rigid_body : user_rigid_body, phys_link_list_base<pulse_sum_constraint_solver::temp_user_rigid_body> // sizeof=0x1D0
     {
         struct avl_tree_accessor
         {

@@ -405,7 +405,7 @@
                 #define RADEXPFUNC RADDEFFUNC
               #else
                 #ifndef __RADINDLL__
-                  #define RADEXPFUNC RADDEFFUNC __declspec(dllimport)
+                  #define RADEXPFUNC RADDEFFUNC 
                   #ifdef __BORLANDC__
                     #if __BORLANDC__<=0x460
                       #undef RADEXPFUNC
@@ -413,7 +413,7 @@
                     #endif
                   #endif
                 #else
-                  #define RADEXPFUNC RADDEFFUNC __declspec(dllexport)
+                  #define RADEXPFUNC RADDEFFUNC 
                 #endif
               #endif
             #else

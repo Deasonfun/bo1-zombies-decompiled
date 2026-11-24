@@ -56,7 +56,7 @@ struct EvalValue // sizeof=0x10
     } u;
 };
 
-struct __declspec(align(4)) Eval // sizeof=0x5010
+struct __attribute__((aligned(4))) Eval // sizeof=0x5010
 {                                       // XREF: PC_Int_Expression_Parse/r
                                         // PC_Float_Expression_Parse/r
     EvalOperatorType opStack[1024];

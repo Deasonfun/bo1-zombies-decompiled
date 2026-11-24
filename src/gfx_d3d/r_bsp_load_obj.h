@@ -121,7 +121,7 @@ struct GfxLightGridEntry_Version15 // sizeof=0x8
     unsigned __int16 colorsIndex;
 };
 
-struct __declspec(align(4)) DiskGfxCell // sizeof=0x70
+struct __attribute__((aligned(4))) DiskGfxCell // sizeof=0x70
 {
     float mins[3];
     float maxs[3];

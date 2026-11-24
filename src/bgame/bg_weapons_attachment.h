@@ -90,7 +90,7 @@ struct WeaponAttachmentTableEntry // sizeof=0x24
     int unlockPLevel;                   // XREF: BG_GetWeaponOptionUnlockPLevel(int)+48/r
 };
 
-struct __declspec(align(4)) AttachmentTableEntry // sizeof=0x48
+struct __attribute__((aligned(4))) AttachmentTableEntry // sizeof=0x48
 {                                       // XREF: .data:s_weaponTableAttachments/r
     eAttachment attachmentIndex;        // XREF: BG_GetAttachmentArrayIndex+3A/r
                                         // BG_GetAttachmentPointIndexFromAttachment(eAttachment)+3A/r ...
@@ -107,7 +107,7 @@ struct __declspec(align(4)) AttachmentTableEntry // sizeof=0x48
     // padding byte
 };
 
-struct __declspec(align(4)) AttachmentPointTableEntry // sizeof=0x2C
+struct __attribute__((aligned(4))) AttachmentPointTableEntry // sizeof=0x2C
 {                                       // XREF: .data:s_weaponTableAttachmentPoints/r
     eAttachmentPoint attachmentPointIndex;
                                         // XREF: BG_LoadWeaponAttachmentTable(void)+1B0/r
@@ -118,7 +118,7 @@ struct __declspec(align(4)) AttachmentPointTableEntry // sizeof=0x2C
     // padding byte
 };
 
-struct __declspec(align(4)) WeaponOptionTableEntry // sizeof=0x30
+struct __attribute__((aligned(4))) WeaponOptionTableEntry // sizeof=0x30
 {                                       // XREF: .data:s_weaponTableWeaponOptions/r
     int weaponOptionIndex;              // XREF: BG_GetWeaponOptionArrayIndex+49/r
                                         // BG_GetWeaponOptionFromName(char const *)+57/r

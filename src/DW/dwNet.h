@@ -5,7 +5,7 @@
 struct bdPacketInterceptor;
 struct bdSocket;
 
-//struct __declspec(align(4)) bdNetStartParams // sizeof=0x48
+//struct __attribute__((aligned(4))) bdNetStartParams // sizeof=0x48
 //{                                       // XREF: bdNetImpl/r
 //    bool m_onlineGame;                  // XREF: dwNetStart(bool)+1B4/w
 //    // padding byte

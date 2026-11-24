@@ -1558,7 +1558,7 @@ void __cdecl Scr_EvalFunction(
         __debugbreak();
     }
     //if ( !_setjmp3(g_script_error[inst][g_script_error_level[inst]], 0) )
-    if ( !_setjmp(g_script_error[inst][g_script_error_level[inst]]) )
+    if ( !setjmp(g_script_error[inst][g_script_error_level[inst]]) )
         ((void (*)(void))func_name.stringValue)();
     if ( g_script_error_level[inst] < 0
         && !Assert_MyHandler(
@@ -1746,7 +1746,7 @@ void __cdecl Scr_EvalMethod(
         __debugbreak();
     }
     //if (!_setjmp3(g_script_error[inst][g_script_error_level[inst]], 0))
-    if (!_setjmp(g_script_error[inst][g_script_error_level[inst]]))
+    if (!setjmp(g_script_error[inst][g_script_error_level[inst]]))
     {
         if (objectValue.type != 1)
         {

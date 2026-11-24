@@ -4,7 +4,7 @@
 #include <cgame_mp/cg_predict_mp.h>
 #include <live/live_combatrecord.h>
 
-struct __declspec(align(8)) UIViewer // sizeof=0xA16C0
+struct __attribute__((aligned(8))) UIViewer // sizeof=0xA16C0
 {                                       // XREF: .data:uiViewer/r
     enum Mode : __int32
     {                                       // XREF: UIViewer/r
@@ -97,7 +97,7 @@ struct __declspec(align(8)) UIViewer // sizeof=0xA16C0
         {
         }
     };
-    struct __declspec(align(4)) State // sizeof=0x58
+    struct __attribute__((aligned(4))) State // sizeof=0x58
     {                                       // XREF: UIViewer/r
         int mode;                           // XREF: UIViewer::AddPlayerToScene(UIViewer::PlayerParams const &,UIViewer::WeaponParams const &,bool)+23/w
         char faction[32];                   // XREF: UIViewer::AddPlayerToScene(UIViewer::PlayerParams const &,UIViewer::WeaponParams const &,bool)+5B/o

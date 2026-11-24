@@ -1,6 +1,6 @@
 #pragma once
 
-struct __declspec(align(4)) StreamBackendGlob // sizeof=0x404
+struct __attribute__((aligned(4))) StreamBackendGlob // sizeof=0x404
 {                                       // XREF: .data:StreamBackendGlob streamBackendGlob/r
     unsigned int imageDirty[128];
     unsigned int maxLodBiasDirty[128];  // XREF: RB_StreamInit(void)+1E/o

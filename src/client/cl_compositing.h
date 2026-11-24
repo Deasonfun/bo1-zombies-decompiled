@@ -22,7 +22,7 @@ enum CompositeType : __int32
     COMPOSITE_EMBLEM = 0x1,
 };
 
-struct __declspec(align(4)) CompositeJob // sizeof=0x19C
+struct __attribute__((aligned(4))) CompositeJob // sizeof=0x19C
 {                                       // XREF: .data:s_jobs/r
     CompositeState state;               // XREF: CL_CompositePushEmblem(CompositeEmblemLayer *,int)+56/r
                                         // CL_CompositeIsComplete(int)+6B/r ...

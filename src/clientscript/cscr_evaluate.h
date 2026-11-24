@@ -11,7 +11,7 @@ struct ArchivedCanonicalStringInfo // sizeof=0x8
     const char *value;
 };
 
-struct __declspec(align(2)) scrEvaluateGlob_t // sizeof=0x10
+struct __attribute__((aligned(2))) scrEvaluateGlob_t // sizeof=0x10
 {                                       // XREF: .data:scrEvaluateGlob_t * gScrEvaluateGlob/r
     char *archivedCanonicalStringsBuf;  // XREF: Scr_ArchiveCanonicalStrings(scriptInstance_t)+AE/w
                                         // Scr_ArchiveCanonicalStrings(scriptInstance_t)+1BF/r ...

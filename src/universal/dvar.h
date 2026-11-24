@@ -80,7 +80,7 @@ union DvarLimits // sizeof=0x10
         DvarLimits_vector vector;
 };
 
-struct __declspec(align(8)) dvar_s // sizeof=0x70
+struct __attribute__((aligned(8))) dvar_s // sizeof=0x70
 {                                                                             // XREF: .data:dvarPool/r
                                                                                 // dvar_t/r
         const char *name;

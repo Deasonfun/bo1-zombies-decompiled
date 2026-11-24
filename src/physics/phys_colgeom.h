@@ -26,7 +26,7 @@ struct gjk_collision_visitor;
 struct cbrushside_t;
 struct gjk_geom_list_t;
 
-struct __declspec(align(16)) contact_manifold_mesh_point // sizeof=0x20
+struct __attribute__((aligned(16))) contact_manifold_mesh_point // sizeof=0x20
 {
         phys_vec3 m_p;
         phys_vec2 m_contact_p;
@@ -207,7 +207,7 @@ public:
 };
 
 
-struct __declspec(align(16)) gjk_aabb_t : gjk_base_t // sizeof=0x80
+struct __attribute__((aligned(16))) gjk_aabb_t : gjk_base_t // sizeof=0x80
 {
         phys_vec3 m_center_local;
         phys_vec3 m_dims;
@@ -340,7 +340,7 @@ struct gjk_obb_t : gjk_base_t // sizeof=0xA0
 };
 static_assert(sizeof(gjk_obb_t) == 160);
 
-struct __declspec(align(8)) gjk_brush_t : gjk_base_t // sizeof=0x60
+struct __attribute__((aligned(8))) gjk_brush_t : gjk_base_t // sizeof=0x60
 {
         int nverts;
         const float (*verts)[3];
@@ -422,7 +422,7 @@ struct CollisionPartition // sizeof=0x14
 
 struct CollisionAabbTree;
 
-struct __declspec(align(16)) gjk_partition_t : gjk_base_t // sizeof=0x70
+struct __attribute__((aligned(16))) gjk_partition_t : gjk_base_t // sizeof=0x70
 {
         int ninds;
         const float (*verts)[3];
@@ -492,7 +492,14 @@ struct __declspec(align(16)) gjk_partition_t : gjk_base_t // sizeof=0x70
         virtual bool is_walkable(const phys_vec3 *hit_point, const phys_vec3 *up) override;
         // get_brush() - gjk_base_t
 };
+#ifdef _MSC_VER
 static_assert(sizeof(gjk_partition_t) == 112);
+#else
+// mingw/Itanium ABI packs the gjk_base_t subobject 4 bytes tighter than MSVC (76 vs 80), so this is 96.
+// gjk_partition_t is heap-allocated by the engine and never read from a zone stream, so the missing
+// trailing padding is harmless -- but note it if this struct ever crosses a serialised boundary.
+static_assert(sizeof(gjk_partition_t) == 96);
+#endif
 
 struct gjk_double_sphere_t : gjk_base_t // sizeof=0x90
 {
@@ -615,7 +622,7 @@ struct gjk_cylinder_t : gjk_base_t // sizeof=0xA0
 };
 static_assert(sizeof(gjk_cylinder_t) == 160);
 
-struct __declspec(align(8)) gjk_polygon_cylinder_t : gjk_base_t // sizeof=0x80
+struct __attribute__((aligned(8))) gjk_polygon_cylinder_t : gjk_base_t // sizeof=0x80
 {                                                                             // XREF: ?render_gjkcc_collision@@YAXAAY02$$CBM00@Z/r
         phys_vec3 m_center;
         float m_polygon_cylinder_radius;

@@ -2,7 +2,7 @@
 #include "dobj.h"
 #include <universal/com_math.h>
 
-struct __declspec(align(8)) XAnimCalcAnimInfo // sizeof=0x7830
+struct __attribute__((aligned(8))) XAnimCalcAnimInfo // sizeof=0x7830
 {
     DObjAnimMat rotTransArray[960];
     bitarray<160> animPartBits;

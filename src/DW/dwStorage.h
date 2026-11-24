@@ -342,7 +342,7 @@ struct bdFileData : bdTaskResult // sizeof=0xC
     unsigned int m_fileSize;
 };
 
-struct __declspec(align(8)) bdFileInfo : bdTaskResult // sizeof=0xB0
+struct __attribute__((aligned(8))) bdFileInfo : bdTaskResult // sizeof=0xB0
 {                                       // XREF: dwFileTask/r
     enum bdVisibility : __int32
     {                                       // XREF: bdFileInfo::bdVisibility/r
@@ -371,7 +371,7 @@ struct __declspec(align(8)) bdFileInfo : bdTaskResult // sizeof=0xB0
     // padding byte
 };
 
-struct __declspec(align(4)) dwFileTask // sizeof=0xE0
+struct __attribute__((aligned(4))) dwFileTask // sizeof=0xE0
 {                                       // XREF: .data:s_fetchPlaylistsFileTask/r
     dwFileTask()
     {

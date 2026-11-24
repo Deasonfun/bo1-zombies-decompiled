@@ -13,7 +13,7 @@ struct MemoryNode // sizeof=0x10
                                         // MT_RemoveHeadMemoryNode+89/w ...
 };
 
-struct __declspec(align(128)) scrMemTreeGlob_t // sizeof=0x100380
+struct __attribute__((aligned(128))) scrMemTreeGlob_t // sizeof=0x100380
 {                                       // XREF: .data:scrMemTreeGlob_t * gScrMemTreeGlob/r
     MemoryNode nodes[65536];            // XREF: MT_Init(scriptInstance_t)+6D/w
                                         // MT_Init(scriptInstance_t)+7F/w ...

@@ -75,7 +75,7 @@ struct dmaterial_t // sizeof=0x48
     int contentFlags;
 };
 
-struct __declspec(align(8)) MaterialInfo // sizeof=0x28
+struct __attribute__((aligned(8))) MaterialInfo // sizeof=0x28
 {                                                                             // XREF: Material/r
                                                                                 // FX_ConvertAtlas/r ...
         const char *name;                                     // XREF: FX_ValidateAtlasSettings+92/r
@@ -128,7 +128,7 @@ struct MaterialVertexDeclaration // sizeof=0x6C
         MaterialVertexStreamRouting routing;
 };
 
-struct __declspec(align(4)) GfxVertexShaderLoadDef // sizeof=0x8
+struct __attribute__((aligned(4))) GfxVertexShaderLoadDef // sizeof=0x8
 {                                                                             // XREF: MaterialVertexShaderProgram/r
         DWORD *program;
         unsigned __int16 programSize;
@@ -148,7 +148,7 @@ struct MaterialVertexShader // sizeof=0x10
         MaterialVertexShaderProgram prog;
 };
 
-struct __declspec(align(4)) GfxPixelShaderLoadDef // sizeof=0x8
+struct __attribute__((aligned(4))) GfxPixelShaderLoadDef // sizeof=0x8
 {                                                                             // XREF: MaterialPixelShaderProgram/r
         DWORD *program;
         unsigned __int16 programSize;
@@ -234,7 +234,7 @@ struct MaterialTechniqueSet // sizeof=0x210
 };
 static_assert(sizeof(MaterialTechniqueSet) == 528);
 
-struct __declspec(align(4)) GfxImageLoadDef // sizeof=0x10
+struct __attribute__((aligned(4))) GfxImageLoadDef // sizeof=0x10
 {
         unsigned __int8 levelCount;
         unsigned __int8 flags;

@@ -19,7 +19,7 @@ struct HunkUser // sizeof=0x10
     int type;
 };
 
-struct __declspec(align(4)) HunkUserDefault // sizeof=0x2C
+struct __attribute__((aligned(4))) HunkUserDefault // sizeof=0x2C
 {
     HunkUser hunkUser;
     HunkUserDefault *current;

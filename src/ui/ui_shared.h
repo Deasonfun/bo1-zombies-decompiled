@@ -194,7 +194,7 @@ struct ScriptCondition // sizeof=0x10
     ScriptCondition *next;
 };
 
-struct __declspec(align(8)) menuDef_t // sizeof=0x190
+struct __attribute__((aligned(8))) menuDef_t // sizeof=0x190
 {                                                                             // XREF: XAssetPoolEntry<menuDef_t>/r
     windowDef_t window;
     const char *font;
@@ -653,7 +653,7 @@ struct uiInfo_s // sizeof=0x2764
     int nextFindPlayerRefresh;
 };
 
-struct __declspec(align(4)) nestingStackElem_t // sizeof=0xC
+struct __attribute__((aligned(4))) nestingStackElem_t // sizeof=0xC
 {                                       // XREF: nestingStack_t/r
     int constructID;
     int blockID;
@@ -839,7 +839,7 @@ struct ItemKeyHandler // sizeof=0xC
     ItemKeyHandler *next;
 };
 
-struct __declspec(align(8)) itemDef_s // sizeof=0x110
+struct __attribute__((aligned(8))) itemDef_s // sizeof=0x110
 {                                                                             // XREF: itemDef_t/r
                                                                                 // Menu_RunLeaveFocusScript/r ...
     windowDef_t window;

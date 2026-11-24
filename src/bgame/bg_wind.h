@@ -28,7 +28,7 @@ struct GrassWind // sizeof=0x1C
                                         // CG_UpdateWind(int)+484/r ...
 };
 
-struct __declspec(align(4)) LOCALIZED_WIND // sizeof=0x44
+struct __attribute__((aligned(4))) LOCALIZED_WIND // sizeof=0x44
 {                                       // XREF: .data:LOCALIZED_WIND g_localWind/r
     VariantWind wind;
     int entnum;                         // XREF: CG_UpdateWind(int)+31C/r

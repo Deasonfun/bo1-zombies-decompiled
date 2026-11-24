@@ -3,7 +3,7 @@
 #include "phys_colgeom.h"
 #include "phys_collision.h"
 
-struct __declspec(align(16)) phys_contact_manifold // sizeof=0x60
+struct __attribute__((aligned(16))) phys_contact_manifold // sizeof=0x60
 {                                                                             // XREF: phys_contact_manifold_process/r
                                                                                 // phys_contact_manifold_process/r
     phys_vec3 m_feature_normal;
@@ -110,7 +110,7 @@ struct __declspec(align(16)) phys_contact_manifold // sizeof=0x60
     }
 };
 
-struct __declspec(align(16)) phys_contact_manifold_process // sizeof=0x4180
+struct __attribute__((aligned(16))) phys_contact_manifold_process // sizeof=0x4180
 {
     enum : __int32
     {

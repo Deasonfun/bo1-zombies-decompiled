@@ -35,7 +35,7 @@ struct DynEntityCollTree // sizeof=0xC
     unsigned __int16 child[2];
 };
 
-struct __declspec(align(4)) DynEntityCollSector // sizeof=0x14
+struct __attribute__((aligned(4))) DynEntityCollSector // sizeof=0x14
 {                                       // XREF: DynEntityCollWorld/r
     DynEntityCollTree tree;
     int contents;

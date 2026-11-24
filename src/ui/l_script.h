@@ -14,7 +14,7 @@ struct punctuation_s // sizeof=0xC
     punctuation_s *next;
 };
 
-struct __declspec(align(8)) token_s // sizeof=0x430
+struct __attribute__((aligned(8))) token_s // sizeof=0x430
 {                                       // XREF: script_s/r source_s/r ...
     char string[1024];                  // XREF: PC_Directive_include(source_s *)+1EF/r
                                         // PC_Directive_include(source_s *)+29E/r ...
@@ -45,7 +45,7 @@ struct __declspec(align(8)) token_s // sizeof=0x430
     // padding byte
 };
 
-struct __declspec(align(8)) script_s // sizeof=0x4B0
+struct __attribute__((aligned(8))) script_s // sizeof=0x4B0
 {                                       // XREF: script_t/r
     char filename[64];
     char *buffer;
@@ -114,7 +114,7 @@ struct source_s // sizeof=0x4D0
     token_s token;
 };
 
-struct __declspec(align(8)) value_s // sizeof=0x20
+struct __attribute__((aligned(8))) value_s // sizeof=0x20
 {                                       // XREF: value_t/r
     int intvalue;
     // padding byte

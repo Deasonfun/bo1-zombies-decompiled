@@ -7,7 +7,10 @@
 #include <cfloat>
 #include <game/sentient.h>
 
-#define AF(member, type) { offsetof(actor_s, member), sizeof(((actor_s *)0)->member), type }
+// offsetof() rejects an array subscript on this side (actor_s is not standard-layout), MSVC accepts it.
+// The null-pointer-offset form below is a constant expression in GCC too.
+#define BO1_OFFSETOF(t, member) ((int)(long)&(((t *)0)->member))
+#define AF(member, type) { BO1_OFFSETOF(actor_s, member), sizeof(((actor_s *)0)->member), type }
 #define REACQUIRE(n) AF(pPotentialReacquireNode[n], 13)
 #define KNOWN(n) AF(sentientInfo[n].pLastKnownNode, 13)
 #define KNOWN8(n) KNOWN(n), KNOWN(n + 1), KNOWN(n + 2), KNOWN(n + 3), KNOWN(n + 4), KNOWN(n + 5), KNOWN(n + 6), KNOWN(n + 7)

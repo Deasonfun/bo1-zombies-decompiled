@@ -1,3 +1,4 @@
+#include <math.h>
 #include "win_shared.h"
 
 #include <Windows.h>
@@ -33,21 +34,8 @@ unsigned int __cdecl Sys_MillisecondsRaw()
 // https://github.com/id-Software/Quake-III-Arena/blob/master/code/win32/win_shared.c
 void Sys_SnapVector(float *v)
 {
-    int i;
-    float f;
-
-    f = *v;
-    __asm	fld		f;
-    __asm	fistp	i;
-    *v = i;
-    v++;
-    f = *v;
-    __asm	fld		f;
-    __asm	fistp	i;
-    *v = i;
-    v++;
-    f = *v;
-    __asm	fld		f;
-    __asm	fistp	i;
-    *v = i;
+    // Original used MSVC inline x87 (`fld` / `fistp`) to round each component to nearest-int.
+    // lrintf() uses the same round-to-nearest-even and is portable.
+    for (int k = 0; k < 3; k++)
+        v[k] = (float)lrintf(v[k]);
 }

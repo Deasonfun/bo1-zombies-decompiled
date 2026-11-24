@@ -50,7 +50,7 @@ struct r_SkinConditions // sizeof=0x4
     };
 };
 
-struct __declspec(align(2)) GfxModelSurfaceInfo // sizeof=0xC
+struct __attribute__((aligned(2))) GfxModelSurfaceInfo // sizeof=0xC
 {                                       // XREF: GfxModelSkinnedSurface/r
     //$428C0DFD0D9970E1A3749A5754AD806F ___u0;
     union //$428C0DFD0D9970E1A3749A5754AD806F // sizeof=0x4
@@ -85,7 +85,7 @@ struct GfxModelRigidSurface // sizeof=0x38
     GfxScaledPlacement placement;
 };
 
-struct __declspec(align(8)) SkinXModelCmd // sizeof=0x30
+struct __attribute__((aligned(8))) SkinXModelCmd // sizeof=0x30
 {
     void *modelSurfs;
     const DObjAnimMat *mat;

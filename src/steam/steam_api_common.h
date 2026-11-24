@@ -16,11 +16,11 @@
 // S_API defines the linkage and calling conventions for steam_api.dll exports
 #if defined( _WIN32 ) && !defined( _X360 )
 	#if defined( STEAM_API_EXPORTS )
-	#define S_API extern "C" __declspec( dllexport ) 
+	#define S_API extern "C"  
 	#elif defined( STEAM_API_NODLL )
 	#define S_API extern "C"
 	#else
-	#define S_API extern "C" __declspec( dllimport ) 
+	#define S_API extern "C"  
 	#endif // STEAM_API_EXPORTS
 #elif defined( __GNUC__ )
 	#if defined( STEAM_API_EXPORTS )

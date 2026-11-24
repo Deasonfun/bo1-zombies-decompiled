@@ -27,13 +27,13 @@
 	#define STEAMNETWORKINGSOCKETS_INTERFACE extern "C"
 #elif defined( STEAMNETWORKINGSOCKETS_FOREXPORT )
 	#if defined( _WIN32 ) || defined( __ORBIS__ ) || defined( __PROSPERO__ )
-		#define STEAMNETWORKINGSOCKETS_INTERFACE extern "C" __declspec( dllexport )
+		#define STEAMNETWORKINGSOCKETS_INTERFACE extern "C" 
 	#else
 		#define STEAMNETWORKINGSOCKETS_INTERFACE extern "C" __attribute__((visibility("default")))
 	#endif
 #else
 	#ifdef _WIN32
-		#define STEAMNETWORKINGSOCKETS_INTERFACE extern "C" __declspec( dllimport )
+		#define STEAMNETWORKINGSOCKETS_INTERFACE extern "C" 
 	#else
 		#define STEAMNETWORKINGSOCKETS_INTERFACE extern "C"
 	#endif

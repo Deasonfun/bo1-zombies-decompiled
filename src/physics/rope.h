@@ -10,7 +10,7 @@ enum rope_constraint_e : __int32
     ROPE_CENTITY_CONSTRAINT = 0x3,
 };
 
-struct __declspec(align(4)) VisualRope // sizeof=0x20
+struct __attribute__((aligned(4))) VisualRope // sizeof=0x20
 {                                       // XREF: RopeRenderInfo/r
                                         // Rope_Draw/r
     float beginRadius;                  // XREF: Rope_Draw+DD/w
@@ -42,7 +42,7 @@ struct par_t // sizeof=0x28
     int flags;
 };
 
-struct __declspec(align(4)) constraint_t // sizeof=0x1C
+struct __attribute__((aligned(4))) constraint_t // sizeof=0x1C
 {                                       // XREF: rope_t/r
     float p[3];
     rope_constraint_e type;
@@ -66,7 +66,7 @@ struct rope_client_verts_t // sizeof=0x4BC
     unsigned int frame_index;
 };
 
-struct __declspec(align(4)) rope_t // sizeof=0xC74
+struct __attribute__((aligned(4))) rope_t // sizeof=0xC74
 {
     par_t m_particles[25];
     constraint_t m_constraints[30];
@@ -99,7 +99,7 @@ struct __declspec(align(4)) rope_t // sizeof=0xC74
     // padding byte
 };
 
-struct __declspec(align(16)) RopeUpdateCmdData // sizeof=0x60
+struct __attribute__((aligned(16))) RopeUpdateCmdData // sizeof=0x60
 {                                       // XREF: ?Rope_Update@@YAXHH@Z/r
     float viewOrg[3];
     int ropeCount;

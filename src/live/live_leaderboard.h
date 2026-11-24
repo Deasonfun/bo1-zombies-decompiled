@@ -222,7 +222,7 @@ struct LeaderBoardResult : bdStatsInfo //<LeaderBoardRow<10>,100> : bdStatsInfo 
     //~LeaderBoardResult();
 };
 
-struct __declspec(align(8)) Leaderboard // sizeof=0x3CA0
+struct __attribute__((aligned(8))) Leaderboard // sizeof=0x3CA0
 {                                       // XREF: LbGlob/r
     LeaderBoardResult<LeaderBoardRow<10>,100> userStats;
                                         // XREF: .rdata:off_D0DB08/o

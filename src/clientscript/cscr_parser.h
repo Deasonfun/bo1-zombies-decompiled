@@ -22,7 +22,7 @@ struct SaveSourceBufferInfo // sizeof=0x8
 
 struct Scr_SourcePos_t;
 
-struct __declspec(align(4)) SourceBufferInfo // sizeof=0x18
+struct __attribute__((aligned(4))) SourceBufferInfo // sizeof=0x18
 {
     const char *codePos;
     char *buf;

@@ -343,7 +343,7 @@ struct FxSpatialFrame // sizeof=0x1C
     float origin[3];                    // XREF: FX_SpawnLoopingElems+355/o
 };
 
-struct __declspec(align(16)) FxEffect // sizeof=0xC0
+struct __attribute__((aligned(16))) FxEffect // sizeof=0xC0
 {                                       // XREF: FxEffectContainer/r
     //$A7FC777CB20AB0354B9D4E9742D6DE43 ___u0;
     union //$A7FC777CB20AB0354B9D4E9742D6DE43 // sizeof=0x4
@@ -388,7 +388,7 @@ struct FxEffectAtomics // sizeof=0x4
     volatile unsigned int status;
 };
 
-struct __declspec(align(16)) FxEffectContainer // sizeof=0xD0
+struct __attribute__((aligned(16))) FxEffectContainer // sizeof=0xD0
 {                                       // XREF: FxSystemBuffers/r
     FxEffect effect;
     FxEffectAtomics atomics;
@@ -536,7 +536,7 @@ struct FxUniqueHandleDb // sizeof=0x4010
     int pad[2];
 };
 
-struct __declspec(align(16)) FxSystemShared // sizeof=0x840
+struct __attribute__((aligned(16))) FxSystemShared // sizeof=0x840
 {                                       // XREF: FxSystemContainer/r
     volatile unsigned int firstFreeElem;
     volatile unsigned int firstFreeTrailElem;

@@ -6,7 +6,7 @@
 struct demoTagPlayers;
 struct playerState_s;
 
-struct __declspec(align(4)) streamingState_s // sizeof=0x1C
+struct __attribute__((aligned(4))) streamingState_s // sizeof=0x1C
 {                                       // XREF: .data:streamingState/r
     unsigned __int8 *buffer;            // XREF: Demo_SetupClipStreamingState(void)+2E/w
                                         // Demo_SetupClipStreamingState(void)+6F/w ...

@@ -27,7 +27,7 @@ struct DynEntityConstraintCreateParams // sizeof=0x18C
     char materialname[64];
 };
 
-struct __declspec(align(4)) DynEntityCreateParams // sizeof=0x2BC
+struct __attribute__((aligned(4))) DynEntityCreateParams // sizeof=0x2BC
 {
     char typeName[64];
     char modelName[64];

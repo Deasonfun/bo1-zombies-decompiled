@@ -652,7 +652,7 @@ void __cdecl Image_PrintTruncatedFileError(const char *filepath)
     Com_PrintError(8, "ERROR: image '%s' is truncated.    Delete the file and run converter to fix.\n", filepath);
 }
 
-struct __declspec(align(4))// $3429FE2B485ED1F097C487ED1F67B3DD // sizeof=0x10
+struct __attribute__((aligned(4)))// $3429FE2B485ED1F097C487ED1F67B3DD // sizeof=0x10
 {                                       // XREF: .data:callbackParams/r
     GfxImage *image;                    // XREF: readCallback(void)+11/r
                                         // Image_LoadFromFileWithReader+12/w

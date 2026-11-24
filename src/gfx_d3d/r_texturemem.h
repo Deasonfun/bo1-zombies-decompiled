@@ -3,7 +3,7 @@
 #include <ddraw.h>
 
 // genius in training
-struct __declspec(align(4)) DDraw // sizeof=0x14
+struct __attribute__((aligned(4))) DDraw // sizeof=0x14
 {                    
     HRESULT (__stdcall *pDirectDrawCreateEx)(_GUID *, void **, const _GUID *, IUnknown *);
     HRESULT (__stdcall *pDirectDrawEnumerateEx)(int (__stdcall *)(_GUID *, char *, char *, void *, HMONITOR__ *), void *, unsigned int);

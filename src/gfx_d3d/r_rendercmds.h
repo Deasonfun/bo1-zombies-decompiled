@@ -188,7 +188,7 @@ struct GfxCullViewInfo // sizeof=0x170
     GfxViewport scissorViewport;
 };
 
-struct __declspec(align(4)) GfxDrawSurfListInfo // sizeof=0x50
+struct __attribute__((aligned(4))) GfxDrawSurfListInfo // sizeof=0x50
 {                                       // XREF: PointLightPartition/r
                                         // GfxViewInfo/r ...
     const GfxDrawSurf *drawSurfs;
@@ -295,7 +295,7 @@ struct DynSModelGfxState // sizeof=0x180C
     DynSModelDrawState drawState[512];
 };
 
-struct __declspec(align(16)) GfxViewInfo // sizeof=0x38E0
+struct __attribute__((aligned(16))) GfxViewInfo // sizeof=0x38E0
 {                                       // XREF: .data:g_viewInfo/r
     //GfxViewInfo()
     //{
@@ -491,7 +491,7 @@ struct GfxSunShadowBoundingPoly // sizeof=0x78
     int pointIsNear[9];
 };
 
-struct __declspec(align(8)) GfxSunShadowPartition // sizeof=0x1D0
+struct __attribute__((aligned(8))) GfxSunShadowPartition // sizeof=0x1D0
 {                                       // XREF: GfxSunShadow/r
     GfxViewParms shadowViewParms;
     int partitionIndex;
@@ -523,7 +523,7 @@ struct GfxSunShadow // sizeof=0x450
     GfxSunShadowPartition partition[2];
 };
 
-struct __declspec(align(16)) GfxSpotShadow // sizeof=0x1D0
+struct __attribute__((aligned(16))) GfxSpotShadow // sizeof=0x1D0
 {                                       // XREF: GfxBackEndData/r
     GfxViewParms shadowViewParms;
     GfxMatrix lookupMatrix;
@@ -556,7 +556,7 @@ struct __declspec(align(16)) GfxSpotShadow // sizeof=0x1D0
     // padding byte
 };
 
-struct __declspec(align(32)) GfxBackEndData // sizeof=0x186300
+struct __attribute__((aligned(32))) GfxBackEndData // sizeof=0x186300
 {                                       // XREF: .data:s_backEndData/r
                                         // GfxBackEndDataArray/r
     unsigned __int8 surfsBuffer[262144];
@@ -718,7 +718,7 @@ struct __declspec(align(32)) GfxBackEndData // sizeof=0x186300
     // padding byte
 };
 
-struct __declspec(align(2)) GfxCmdDrawText2D // sizeof=0x60
+struct __attribute__((aligned(2))) GfxCmdDrawText2D // sizeof=0x60
 {
     GfxCmdHeader header;
     float x;

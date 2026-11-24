@@ -84,7 +84,7 @@ struct DestructibleState // sizeof=0x1C
     int time;                           // XREF: CG_DestructibleHitEvent(int,int,entityState_s const *,int)+1F2/w
 };
 
-struct __declspec(align(4)) Destructible // sizeof=0xAC
+struct __attribute__((aligned(4))) Destructible // sizeof=0xAC
 {
     int entNum;
     DESTRUCTIBLE_PIECE_INFO *pieceArray;

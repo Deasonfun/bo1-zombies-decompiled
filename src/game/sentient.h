@@ -30,7 +30,7 @@ struct sentient_info_t // sizeof=0x28
     pathnode_t *pLastKnownNode;
 };
 
-struct __declspec(align(4)) sentient_s // sizeof=0x90
+struct __attribute__((aligned(4))) sentient_s // sizeof=0x90
 {                                       // XREF: sentient_t/r
     gentity_s *ent;
     team_t eTeam;

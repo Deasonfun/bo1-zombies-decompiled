@@ -22,7 +22,7 @@ struct cCurve // sizeof=0xE58
         CURVE_BSPLINE = 0x3,
     };
 
-    struct __declspec(align(4)) nodeData // sizeof=0x24
+    struct __attribute__((aligned(4))) nodeData // sizeof=0x24
     {                                       // XREF: cCurve/r
         float pos[3];
         float vel[3];

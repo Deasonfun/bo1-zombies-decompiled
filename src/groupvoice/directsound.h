@@ -3,7 +3,7 @@
 #include <Windows.h>
 #include <dsound.h>
 
-struct __declspec(align(4)) dsound_sample_t // sizeof=0x48
+struct __attribute__((aligned(4))) dsound_sample_t // sizeof=0x48
 {                                       // XREF: .data:s_recordingSamples/r
     IDirectSoundCaptureBuffer *DSCB;
     IDirectSoundBuffer *DSB;

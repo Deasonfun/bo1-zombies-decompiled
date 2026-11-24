@@ -295,7 +295,7 @@ struct phys_heap_gjk_cache_system_avl_tree // sizeof=0x10
     void update_cache();
 };
 
-struct __declspec(align(16)) gjk_geom_info_t // sizeof=0x40
+struct __attribute__((aligned(16))) gjk_geom_info_t // sizeof=0x40
 {
     phys_vec3 m_aabb_min;
     phys_vec3 m_aabb_max;
@@ -318,7 +318,7 @@ struct __declspec(align(16)) gjk_geom_info_t // sizeof=0x40
     struct gjk_entity_info_t *get_xform();
 };
 
-struct __declspec(align(16)) gjk_query_input // sizeof=0x80
+struct __attribute__((aligned(16))) gjk_query_input // sizeof=0x80
 {                                       // XREF: gjk_trace_input_t/r
                                         // ?cached_query_resize@gjk_query_output@@QAEX_NPAV?$colgeom_visitor_inlined_t@$0MI@@@H@Z/r
     phys_vec3 m_cg_aabb_min;
@@ -671,7 +671,7 @@ struct gjk_query_output : gjk_collision_visitor // sizeof=0x150
     void accum_query_reset(const phys_vec3 *start_origin);
 };
 
-struct __declspec(align(16)) gjkcc_info // sizeof=0x200
+struct __attribute__((aligned(16))) gjkcc_info // sizeof=0x200
 {
     phys_mat44 m_cg_to_world_xform;
     phys_vec3 m_cg_aabb_min;
@@ -709,7 +709,7 @@ struct __declspec(align(16)) gjkcc_info // sizeof=0x200
     void Unlock();
 };
 
-struct __declspec(align(16)) gjk_trace_input_t // sizeof=0xB0
+struct __attribute__((aligned(16))) gjk_trace_input_t // sizeof=0xB0
 {                                       // XREF: gjk_player_trace(gjkcc_input_t const &,trace_t *,float const * const,float const * const,float const * const,float const * const,int,int)+10/w
                                         // ?gjk_player_trace@@YAXABUgjkcc_input_t@@PAUtrace_t@@QBM222HH@Z/r ...
     const gjk_base_t *m_cg;
@@ -782,7 +782,7 @@ struct generic_avl_map_node_t // sizeof=0x14
     }
 };
 
-struct __declspec(align(4)) gjkcc_info_database_t // sizeof=0x10
+struct __attribute__((aligned(4))) gjkcc_info_database_t // sizeof=0x10
 {                                       // XREF: .data:gjkcc_info_database_t g_gjkcc_info_client_database/r
                                         // .data:gjkcc_info_database_t g_gjkcc_info_server_database/r
     phys_inplace_avl_tree<unsigned int,generic_avl_map_node_t,generic_avl_map_node_t> m_map;
@@ -837,7 +837,7 @@ struct gjkcc_input_t // sizeof=0x20
     const phys_mat44 *m_mat;            // XREF: ai_physics_trace(trace_t *,float const * const,float const * const,float const * const,float const * const,int,int,actor_physics_t *)+82/w
 };
 
-struct __declspec(align(16)) gjk_trace_output_t // sizeof=0x50
+struct __attribute__((aligned(16))) gjk_trace_output_t // sizeof=0x50
 {
     phys_vec3 m_hit_normal;
     phys_vec3 m_hit_point;
@@ -865,7 +865,7 @@ struct __declspec(align(16)) gjk_trace_output_t // sizeof=0x50
 };
 static_assert(sizeof(gjk_trace_output_t) == 80);
 
-struct __declspec(align(4)) gjk_slide_move_input_t // sizeof=0x2C
+struct __attribute__((aligned(4))) gjk_slide_move_input_t // sizeof=0x2C
 {                                       // XREF: ai_gjk_slide_move_input_t/r
                                         // player_gjk_slide_move_input_t/r ...
     //gjk_slide_move_input_t_vtbl *__vftable; // XREF: PM_SlideMove+22/w
@@ -894,7 +894,7 @@ struct ai_gjk_slide_move_input_t : gjk_slide_move_input_t // sizeof=0x30
     virtual void custom_process(gjk_trace_output_t *gto) override;
 };
 
-struct __declspec(align(4)) gjk_slide_move_output_t // sizeof=0x1C
+struct __attribute__((aligned(4))) gjk_slide_move_output_t // sizeof=0x1C
 {                                       // XREF: AIPhys_SlideMove/r
                                         // PM_SlideMove/r
     float new_position[3];              // XREF: PM_SlideMove+97/r
@@ -956,7 +956,7 @@ struct phys_gjk_collision_info // sizeof=0x30
     phys_vec3 m_n;
 };
 
-struct __declspec(align(8)) phys_gjk_input // sizeof=0x50
+struct __attribute__((aligned(8))) phys_gjk_input // sizeof=0x50
 {                                       // XREF: ?gjk_trace@@YAXABUgjk_trace_input_t@@PAUlist_gjk_trace_output@@@Z/r
                                         // ?do_initial_tunnel_test@@YAXPAVbroad_phase_group@@ABVbroad_phase_environement_query_results@@@Z/r ...
     phys_vec3 m_cg1_translation;

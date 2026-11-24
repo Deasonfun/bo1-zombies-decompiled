@@ -3,7 +3,7 @@
 struct client_t;
 struct msg_t;
 
-struct __declspec(align(1)) VoicePacket_t // sizeof=0x105
+struct __attribute__((aligned(1))) VoicePacket_t // sizeof=0x105
 {                                       // XREF: client_t/r
                                         // ?SV_UserVoice@@YAXPAUclient_t@@PAUmsg_t@@@Z/r ...
     unsigned __int8 talker;             // XREF: CL_VoicePacket(int,msg_t *)+69/w

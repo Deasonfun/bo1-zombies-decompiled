@@ -24,7 +24,7 @@ struct AimTargetGlob // sizeof=0xC04
         int targetCount;
 };
 
-struct __declspec(align(2)) AimAssistPlayerState // sizeof=0x4C
+struct __attribute__((aligned(2))) AimAssistPlayerState // sizeof=0x4C
 {                                                                             // XREF: AimAssistGlobals/r
         float origin[3];
         float viewangles[3];
@@ -169,7 +169,7 @@ struct AimInput // sizeof=0x30
         int localClientNum;                                 // XREF: CL_GamepadMove+451/w
 };
 
-struct __declspec(align(4)) AimOutput // sizeof=0x10
+struct __attribute__((aligned(4))) AimOutput // sizeof=0x10
 {                                                                             // XREF: CL_GamepadMove/r
                                                                                 // CL_MouseMove/r
         float pitch;                                                // XREF: CL_GamepadMove+467/r

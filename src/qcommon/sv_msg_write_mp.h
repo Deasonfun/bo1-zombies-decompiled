@@ -44,7 +44,7 @@ enum DeltaFlags : __int32
     DELTA_FLAGS_FORCE = 0x0,
 };
 
-struct __declspec(align(4)) SnapshotInfo_s // sizeof=0x18
+struct __attribute__((aligned(4))) SnapshotInfo_s // sizeof=0x18
 {                                       // XREF: .data:SnapshotInfo_s g_snapInfo/r
                                         // SnapshotInfo/r ...
     int clientNum;                      // XREF: CL_WriteUncompressedDemoInfo(int)+78C/w

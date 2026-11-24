@@ -13,7 +13,7 @@ struct bdProfileInfo : bdTaskResult // sizeof=0x10
                                         // Live_SetPrivateProfile(void)+52/w ...
 };
 
-struct __declspec(align(4)) PublicProfileInfo : bdProfileInfo // sizeof=0x118
+struct __attribute__((aligned(4))) PublicProfileInfo : bdProfileInfo // sizeof=0x118
 {                                       // XREF: .data:s_userData/r
                                         // .data:s_taskData/r
     int m_memberVERSION;                // XREF: PCache_BatchUpdatePublicProfiles(int,PCachePublicProfile *,int)+239/w
@@ -30,7 +30,7 @@ struct __declspec(align(4)) PublicProfileInfo : bdProfileInfo // sizeof=0x118
 };
 
 
-struct __declspec(align(4)) PrivateProfileInfo : bdProfileInfo // sizeof=0x260
+struct __attribute__((aligned(4))) PrivateProfileInfo : bdProfileInfo // sizeof=0x260
 {                                       // XREF: .data:s_profileInfo/r
     unsigned __int8 m_memberfavsblob[253];
                                         // XREF: Live_GetPrivateProfileComplete(TaskRecord *)+8/o

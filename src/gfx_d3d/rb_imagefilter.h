@@ -2,7 +2,7 @@
 #include "r_material.h"
 #include "rb_state.h"
 
-struct __declspec(align(4)) GfxImageFilterPass // sizeof=0x9C
+struct __attribute__((aligned(4))) GfxImageFilterPass // sizeof=0x9C
 {                                       // XREF: GfxImageFilter/r
     const Material *material;
     float srcWidth;
@@ -17,7 +17,7 @@ struct __declspec(align(4)) GfxImageFilterPass // sizeof=0x9C
     // padding byte
 };
 
-struct __declspec(align(4)) GfxImageFilter // sizeof=0x138C
+struct __attribute__((aligned(4))) GfxImageFilter // sizeof=0x138C
 {                                       // XREF: ?RB_GaussianFilterImage@@YAXMEEH@Z/r
     int passCount;                      // XREF: RB_GaussianFilterImage(float,uchar,uchar,int)+E0/w
                                         // RB_GaussianFilterImage(float,uchar,uchar,int)+E6/r

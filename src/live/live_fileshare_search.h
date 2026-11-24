@@ -52,7 +52,7 @@ struct fshSearchBookFiles_t // sizeof=0x5470
     ~fshSearchBookFiles_t() = default;
 };
 
-struct __declspec(align(8)) fshSearchContext_t // sizeof=0x3E0
+struct __attribute__((aligned(8))) fshSearchContext_t // sizeof=0x3E0
 {                                       // XREF: fshSearch_t/r
     bdTag tags[40];
     fileShareLocation location;         // XREF: Live_FileShareSearch_SetContext(int,bdTag * const,int,fileShareLocation,bool,int)+9A/w

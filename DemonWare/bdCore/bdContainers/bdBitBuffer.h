@@ -31,7 +31,7 @@ enum bdBitBufferDataType : __int32
     BD_BB_MAX_TYPE                   = 0x20,
 };
 
-struct __declspec(align(4)) bdBitBuffer : bdReferencable // sizeof=0x24
+struct __attribute__((aligned(4))) bdBitBuffer : bdReferencable // sizeof=0x24
 {                                       // XREF: ?update@bdLANDiscoveryServer@@QAEXXZ/r
                                         // ?update@bdLANDiscoveryServer@@QAEXXZ/r
     bdFastArray<unsigned char> m_data;  // XREF: bdLANDiscoveryServer::update(void)+249/r

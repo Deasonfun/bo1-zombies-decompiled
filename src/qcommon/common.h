@@ -52,7 +52,7 @@ struct SpawnVar // sizeof=0xA0C
     char spawnVarChars[2048];
 };
 
-struct __declspec(align(8)) SysInfo // sizeof=0x260
+struct __attribute__((aligned(8))) SysInfo // sizeof=0x260
 {                                                                             // XREF: .data:sys_info/r
                                                                                 // ?Com_SetRecommended@@YAXHH@Z/r
         long double cpuGHz;                                 // XREF: Sys_RegisterInfoDvars+DA/r

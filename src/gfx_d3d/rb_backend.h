@@ -80,7 +80,7 @@ struct r_backEndGlobals_t // sizeof=0x28C
                                         // RB_Stats_f(void)+5E/o ...
 };
 
-struct __declspec(align(4)) materialCommands_t // sizeof=0x22A95C
+struct __attribute__((aligned(4))) materialCommands_t // sizeof=0x22A95C
 {                                       // XREF: .data:materialCommands_t tess/r
     GfxVertex verts[5450];              // XREF: RB_SetPolyVert(float const * const,GfxColor,int)+44/w
                                         // RB_SetPolyVert(float const * const,GfxColor,int)+52/w ...

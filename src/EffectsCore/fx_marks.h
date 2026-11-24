@@ -10,7 +10,7 @@ struct FxElemDef;
 struct FxSpatialFrame;
 struct FxCamera;
 
-struct __declspec(align(4)) FxMark // sizeof=0x5C
+struct __attribute__((aligned(4))) FxMark // sizeof=0x5C
 {                                       // XREF: FxMarksSystem/r
     unsigned __int16 prevMark;
     unsigned __int16 nextMark;

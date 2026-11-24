@@ -1,7 +1,7 @@
 #pragma once
 #include "rigid_body.h"
 
-struct __declspec(align(16)) physics_system // sizeof=0x32C0
+struct __attribute__((aligned(16))) physics_system // sizeof=0x32C0
 {
     int m_flags;
     float m_outside_sub_delta_t;

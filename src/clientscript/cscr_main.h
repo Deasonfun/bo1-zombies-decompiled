@@ -36,7 +36,7 @@ enum fieldtype_t : __int32;
 
 
 
-struct __declspec(align(4)) RefString // sizeof=0x8
+struct __attribute__((aligned(4))) RefString // sizeof=0x8
 {
         //$DA181ABD9DD4DBD447601B1FE2E6E195 ___u0;
         union //$DA181ABD9DD4DBD447601B1FE2E6E195 // sizeof=0x4
@@ -173,7 +173,7 @@ struct HashEntry // sizeof=0x8
     HashEntry_u u;
 };
 
-struct __declspec(align(128)) scrStringGlob_t // sizeof=0x100
+struct __attribute__((aligned(128))) scrStringGlob_t // sizeof=0x100
 {                                       // XREF: .data:scrStringGlob_t * gScrStringGlob/r
     HashEntry *hashTable;               // XREF: SL_Init(scriptInstance_t)+59/r
                                         // SL_Init(scriptInstance_t)+D0/r ...

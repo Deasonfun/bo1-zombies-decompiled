@@ -105,7 +105,7 @@ struct VoiceInfo // sizeof=0x44
     SDXA2SourceEffect *sourceDsp;
 };
 
-struct __declspec(align(128)) SoundState // sizeof=0x3EF600
+struct __attribute__((aligned(128))) SoundState // sizeof=0x3EF600
 {                                       // XREF: .data:g_sd/r
     int deviceIndex;                    // XREF: SD_XAudio2Done(void)+35/w
     int deviceGUIDValid;                // XREF: SD_XAudio2Done(void)+2B/w
@@ -155,7 +155,7 @@ void __cdecl iSND_ChannelError(int voiceIndex);
 char __cdecl SD_Init();
 void SDXA2_VoiceDspAssertUnused();
 bool __cdecl SD_XAudio2Init();
-HRESULT __cdecl XAudio2Create(
+HRESULT WINAPI XAudio2Create(
                 IXAudio2 **ppXAudio2,
                 unsigned int Flags,
                 XAUDIO2_WINDOWS_PROCESSOR_SPECIFIER XAudio2Processor);

@@ -23,7 +23,7 @@ struct broad_phase_prolog_task_input // sizeof=0x8
     phys_vec3 *m_aabb_max;
 };
 
-struct __declspec(align(8)) broad_phase_base // sizeof=0x50
+struct __attribute__((aligned(8))) broad_phase_base // sizeof=0x50
 {                                                                             // XREF: broad_phase_info/r
     enum
     {
@@ -139,7 +139,7 @@ struct broad_phase_group : broad_phase_base // sizeof=0x60
     void collision_epilog();
 };
 
-struct __declspec(align(16)) broad_phase_environment_query_input // sizeof=0x40
+struct __attribute__((aligned(16))) broad_phase_environment_query_input // sizeof=0x40
 {                                       // XREF: ?bp_env_jq_batch_function2@@YAHPAUjqBatch@@@Z/r
     phys_vec3 trace_aabb_min_wace;
     phys_vec3 trace_aabb_max_wace;
@@ -235,7 +235,7 @@ struct bpi_environment_collision_info // sizeof=0x10
                                         // broad_phase_process_object_environment_collision(void)+55/r ...
 };
 
-struct __declspec(align(16)) phys_wheel_collide_info // sizeof=0x40
+struct __attribute__((aligned(16))) phys_wheel_collide_info // sizeof=0x40
 {
     phys_vec3 m_ray_pos;
     phys_vec3 m_ray_dir;
@@ -326,7 +326,7 @@ struct axis_aligned_sweep_and_prune // sizeof=0x28
 };
 static_assert(sizeof(axis_aligned_sweep_and_prune) == 40);
 
-struct __declspec(align(8)) broad_phase_info : broad_phase_base // sizeof=0x70
+struct __attribute__((aligned(8))) broad_phase_info : broad_phase_base // sizeof=0x70
 {                                                                             // XREF: phys_free_list<broad_phase_info>::T_internal/r
     rigid_body *m_rb;
     const phys_mat44 *m_rb_to_world_xform;

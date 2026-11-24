@@ -58,7 +58,7 @@ enum fileSharePooledFileContext_t : __int32
     FILESHARE_POOLEDFILEDETAILS_FRIEND = 0x2,
 };
 
-struct __declspec(align(8)) ratingHistory_t // sizeof=0xC88
+struct __attribute__((aligned(8))) ratingHistory_t // sizeof=0xC88
 {                                       // XREF: .data:s_fileShareRatingHistory/r
     _BYTE files[3200];                  // XREF: Live_FileShare_SaveRating(int,unsigned __int64,uchar)+43/w
                                         // Live_FileShare_IsRated(int,unsigned __int64,uchar *)+64/r

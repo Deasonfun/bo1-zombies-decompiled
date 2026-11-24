@@ -4,7 +4,7 @@
 
 struct phys_convex_hull // sizeof=0x20D60
 {                                       // XREF: .data:phys_convex_hull g_hull/r
-    struct __declspec(align(8)) ch_triangle // sizeof=0x20
+    struct __attribute__((aligned(8))) ch_triangle // sizeof=0x20
     {
         phys_vec3 m_normal;
         phys_vec3 *m_verts[3];

@@ -46,7 +46,7 @@ struct GfxVertexBufferState // sizeof=0x10
     // R_InitGlassRenderBuffers(int,int,int)+64/w ...
 };
 
-struct __declspec(align(4)) GfxBuffers // sizeof=0x2400A8
+struct __attribute__((aligned(4))) GfxBuffers // sizeof=0x2400A8
 {                                       // XREF: .data:GfxBuffers gfxBuf/r
     GfxDynamicIndices smodelCache;      // XREF: R_CacheStaticModelIndices+117/r
                                         // R_PreTessStaticModelCachedList+EF/r ...

@@ -32,7 +32,7 @@ struct GfxRenderTargetSurface // sizeof=0x8
     IDirect3DSurface9 *depthStencil;    // XREF: R_Resolve(GfxCmdBufContext,GfxImage *)+1C8/r
 };
 
-struct __declspec(align(4)) GfxRenderTarget // sizeof=0x14
+struct __attribute__((aligned(4))) GfxRenderTarget // sizeof=0x14
 {                                       // XREF: RB_SaveScreen_BlendBlurred(GfxBlendSaveScreenBlurredParam const *,GfxViewInfo const *):loc_AB807E/r
                                         // RB_SaveScreen_BlendFlashed(GfxBlendSaveScreenFlashedParam const *,GfxViewInfo const *):loc_AB8345/r ...
     GfxImage *image;                    // XREF: R_GenerateSortedDrawSurfs+689/r

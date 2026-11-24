@@ -42,7 +42,7 @@ struct    rigid_body_constraint_point : rigid_body_constraint // sizeof=0x50
         void setup_constraint(struct pulse_sum_constraint_solver *phys, float delta_t);
 };
 
-struct    __declspec(align(16)) rigid_body_constraint_hinge : rigid_body_constraint // sizeof=0xD0
+struct    __attribute__((aligned(16))) rigid_body_constraint_hinge : rigid_body_constraint // sizeof=0xD0
 {                                                                             // XREF: phys_free_list<rigid_body_constraint_hinge>::T_internal/r
         // padding byte
         // padding byte
@@ -85,7 +85,7 @@ struct    __declspec(align(16)) rigid_body_constraint_hinge : rigid_body_constra
 };
 
 // aislop used to gen methods
-struct __declspec(align(16)) rigid_body_constraint_distance : rigid_body_constraint
+struct __attribute__((aligned(16))) rigid_body_constraint_distance : rigid_body_constraint
 {
     phys_vec3 m_b1_r_loc;
     phys_vec3 m_b2_r_loc;
@@ -123,7 +123,7 @@ public:
 };
 
 
-struct    __declspec(align(8)) ragdoll_joint_limit_info // sizeof=0x20
+struct    __attribute__((aligned(8))) ragdoll_joint_limit_info // sizeof=0x20
 {                                                                             // XREF: rigid_body_constraint_ragdoll/r
         phys_vec3 m_b1_ud_loc;
         float m_b1_ud_limit_co_;
@@ -139,7 +139,7 @@ struct    __declspec(align(8)) ragdoll_joint_limit_info // sizeof=0x20
         void set_theta_limit(float theta_limit);
 };
 
-struct    __declspec(align(16)) rigid_body_constraint_ragdoll : rigid_body_constraint // sizeof=0x120
+struct    __attribute__((aligned(16))) rigid_body_constraint_ragdoll : rigid_body_constraint // sizeof=0x120
 {                                                                             // XREF: phys_free_list<rigid_body_constraint_ragdoll>::T_internal/r
         // padding byte
         // padding byte
@@ -253,7 +253,7 @@ struct    rigid_body_constraint_wheel : rigid_body_constraint // sizeof=0xD0
         void setup_constraint(pulse_sum_constraint_solver *psys, float delta_t);
 };
 
-struct    __declspec(align(16)) rigid_body_constraint_angular_actuator : rigid_body_constraint // sizeof=0xC0
+struct    __attribute__((aligned(16))) rigid_body_constraint_angular_actuator : rigid_body_constraint // sizeof=0xC0
 {                                                                             // XREF: phys_free_list<rigid_body_constraint_angular_actuator>::T_internal/r
         // padding byte
         // padding byte
@@ -286,7 +286,7 @@ struct    __declspec(align(16)) rigid_body_constraint_angular_actuator : rigid_b
 
 };
 
-struct    __declspec(align(16)) rigid_body_constraint_upright : rigid_body_constraint // sizeof=0xB0
+struct    __attribute__((aligned(16))) rigid_body_constraint_upright : rigid_body_constraint // sizeof=0xB0
 {                                                                             // XREF: phys_free_list<rigid_body_constraint_upright>::T_internal/r
         // padding byte
         // padding byte
@@ -474,7 +474,7 @@ struct    user_rigid_body : rigid_body // sizeof=0x1B0
         void setPosition(const phys_mat44 *const dictator);
 };
 
-struct    __declspec(align(16)) rigid_body_constraint_custom_path : rigid_body_constraint // sizeof=0x80
+struct    __attribute__((aligned(16))) rigid_body_constraint_custom_path : rigid_body_constraint // sizeof=0x80
 {                                                                             // XREF: phys_free_list<rigid_body_constraint_custom_path>::T_internal/r
         // padding byte
         // padding byte
@@ -544,7 +544,7 @@ struct phys_collision_pair : phys_link_list_base<phys_collision_pair> // sizeof=
 };
 static_assert(sizeof(phys_collision_pair) == 20);
 
-class __declspec(align(16)) contact_point_info // sizeof=0x50
+class __attribute__((aligned(16))) contact_point_info // sizeof=0x50
 {
     struct pulse_sum_cache_info // sizeof=0xC
     {

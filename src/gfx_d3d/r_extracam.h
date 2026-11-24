@@ -9,7 +9,7 @@ enum eExtraCamResolution : __int32
     EXTRACAM_RES_DEFAULT = 0x1,
 };
 
-struct __declspec(align(4)) ExtraCamConfig // sizeof=0x10
+struct __attribute__((aligned(4))) ExtraCamConfig // sizeof=0x10
 {                                       // XREF: .data:g_extraCamConfig/r
     unsigned int renderTargetWidth;     // XREF: CreateExtraCamRenderTargets+100/w
                                         // R_ExtraCam_RenderTargetWidth(void)+3/r ...

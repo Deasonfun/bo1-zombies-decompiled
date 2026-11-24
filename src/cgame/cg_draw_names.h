@@ -25,7 +25,7 @@ enum rankTableColumns_t : __int32
     MP_RANKTABLE_COUNT        = 0x12,
 };
 
-struct __declspec(align(4)) OverheadFade // sizeof=0x10
+struct __attribute__((aligned(4))) OverheadFade // sizeof=0x10
 {                                       // XREF: .data:overheadFade/r
     int nextCheckTime;
     int lastTime;                       // XREF: CG_DrawFriendlyNames(int)+1D1/w

@@ -5,7 +5,7 @@
 #include <qcommon/cm_trace.h>
 #include <universal/dvar.h>
 
-struct __declspec(align(4)) DynEntSortStruct // sizeof=0x8
+struct __attribute__((aligned(4))) DynEntSortStruct // sizeof=0x8
 {                                       // XREF: DynEntSv_GetClosestEntities/r
     float distSq;                       // XREF: DynEntSv_GetClosestEntities+FE/w
     unsigned __int16 id;                // XREF: DynEntSv_GetClosestEntities+7B/w

@@ -2,7 +2,7 @@
 
 #include <gfx_d3d/fxprimitives.h>
 
-struct __declspec(align(4)) FxGenerateVertsCmd // sizeof=0x50
+struct __attribute__((aligned(4))) FxGenerateVertsCmd // sizeof=0x50
 {                                       // XREF: ?R_DrawEffects@@YAXPAUFxCmd@@@Z/r
     FxSystem *system;
     FxBeamInfo *beamInfo;

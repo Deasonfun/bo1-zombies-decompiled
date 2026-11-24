@@ -5804,7 +5804,7 @@ void     RB_RenderThread(unsigned int threadContext)
     {
         Value = Sys_GetValue(2);
         //if ( !_setjmp3(Value, 0) )
-        if ( !_setjmp(*(jmp_buf*)Value) )
+        if ( !setjmp(*(jmp_buf*)Value) )
             break;
         if ( r_glob.isRenderingRemoteUpdate )
         {

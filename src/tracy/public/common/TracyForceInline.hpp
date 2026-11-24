@@ -12,7 +12,7 @@
 #if defined(__GNUC__)
 #  define tracy_no_inline __attribute__((noinline))
 #elif defined(_MSC_VER)
-#  define tracy_no_inline __declspec(noinline)
+#  define tracy_no_inline __attribute__((noinline))
 #else
 #  define tracy_no_inline
 #endif

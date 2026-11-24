@@ -54,7 +54,7 @@ struct scr_animtree_t // sizeof=0x4
     XAnim_s *anims;                                         // XREF: BG_FindAnimTree+1A/w
 };
 
-struct __declspec(align(4)) scr_animscript_t // sizeof=0x8
+struct __attribute__((aligned(4))) scr_animscript_t // sizeof=0x8
 {                                       // XREF: actor_s/r
                                         // AnimScriptList/r ...
     int func;
@@ -71,7 +71,7 @@ struct scrAnimGlob_t // sizeof=0x40C
     int bAnimCheck;
 };
 
-struct __declspec(align(4)) scrAnimPub_t // sizeof=0x41C
+struct __attribute__((aligned(4))) scrAnimPub_t // sizeof=0x41C
 {                                       // XREF: .data:scrAnimPub_t * gScrAnimPub/r
     unsigned int animtrees;             // XREF: Scr_UsingTreeInternal+99/r
                                         // Scr_UsingTreeInternal+C6/r ...

@@ -43,7 +43,7 @@ union XAnimDynamicIndices // sizeof=0x2
         unsigned __int16 _2[1];
 };
 
-struct __declspec(align(4)) XAnimPartTransFrames // sizeof=0x20
+struct __attribute__((aligned(4))) XAnimPartTransFrames // sizeof=0x20
 {                                                                             // XREF: XAnimPartTransData/r
         float mins[3];
         float size[3];
@@ -67,7 +67,7 @@ struct XAnimPartTrans // sizeof=0x24
         XAnimPartTransData u;
 };
 
-struct __declspec(align(4)) XAnimDeltaPartQuatDataFrames // sizeof=0x8
+struct __attribute__((aligned(4))) XAnimDeltaPartQuatDataFrames // sizeof=0x8
 {                                                                             // XREF: XAnimDeltaPartQuatData/r
         __int16 (*frames)[2];
         XAnimDynamicIndices indices;
@@ -275,7 +275,7 @@ struct XAnimSimpleRotPos // sizeof=0x18
         float pos[3];                                             // XREF: XAnimCalcDelta(DObj *,uint,float * const,float * const,bool)+19C/r
 };
 
-struct __declspec(align(4)) XAnimState // sizeof=0x20
+struct __attribute__((aligned(4))) XAnimState // sizeof=0x20
 {                                                                             // XREF: XAnimInfo/r
                                                                                 // ?DObjInitServerTime@@YAXPAUDObj@@M@Z/r ...
         float currentAnimTime;                            // XREF: XAnimInit(void)+6A/w
@@ -302,7 +302,7 @@ struct __declspec(align(4)) XAnimState // sizeof=0x20
 #define XANIM_INFO_MAX 16384
 extern int g_xAnimInfoCount;
 
-struct __declspec(align(4)) XAnimInfo // sizeof=0x40
+struct __attribute__((aligned(4))) XAnimInfo // sizeof=0x40
 {                                                                             // XREF: .data:g_xAnimInfo/r
                                                                                 // XAnimInfoArray/r
         unsigned __int16 notifyChild;
@@ -374,7 +374,7 @@ struct XAnimTime // sizeof=0xC
         int frameIndex;                                         // XREF: XAnimCalcParts_unsigned_char_+28E/r
 };
 
-struct __declspec(align(4)) XAnimToXModel // sizeof=0xB8
+struct __attribute__((aligned(4))) XAnimToXModel // sizeof=0xB8
 {                                       // XREF: ?XAnimGetAnimMap@@YAIPBUXAnimParts@@PBUXModelNameMap@@@Z/r
     bitarray<160> partBits;             // XREF: XAnimGetAnimMap(XAnimParts const *,XModelNameMap const *)+3D/w
                                         // XAnimGetAnimMap(XAnimParts const *,XModelNameMap const *)+78/w ...

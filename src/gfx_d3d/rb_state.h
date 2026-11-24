@@ -216,7 +216,7 @@ union GfxCodeImageRenderTarget // sizeof=0x8
 };
 
 struct GfxBackEndData;
-struct __declspec(align(16)) GfxCmdBufInput // sizeof=0xE90
+struct __attribute__((aligned(16))) GfxCmdBufInput // sizeof=0xE90
 {                                       // XREF: .data:GfxCmdBufInput gfxCmdBufInput/r
     float consts[197][4];
     const GfxImage *codeImages[TEXTURE_SRC_CODE_COUNT];     // XREF: R_UpdateFrontEndDvarOptions+249/w

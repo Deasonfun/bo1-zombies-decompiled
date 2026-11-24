@@ -30,7 +30,7 @@ struct RegisteredUser // sizeof=0x28
     int performanceValue;
 };
 
-struct __declspec(align(4)) RemoteTalkerInfo // sizeof=0x20
+struct __attribute__((aligned(4))) RemoteTalkerInfo // sizeof=0x20
 {                                       // XREF: SessionData_s/r
     bool registered;
     // padding byte
@@ -55,7 +55,7 @@ struct LocalTalkerInfo // sizeof=0x1
     bool enabled;
 };
 
-struct __declspec(align(8)) SessionData_s // sizeof=0x978
+struct __attribute__((aligned(8))) SessionData_s // sizeof=0x978
 {                                       // XREF: .data:SessionData_s g_serverSession/r
                                         // .data:SessionData_s g_partySession/r ...
     char *sessionName;                  // XREF: Session_Init(void)+38/w
@@ -99,7 +99,7 @@ struct __declspec(align(8)) SessionData_s // sizeof=0x978
     // padding byte
 };
 
-struct __declspec(align(8)) SessionJoinData // sizeof=0x20
+struct __attribute__((aligned(8))) SessionJoinData // sizeof=0x20
 {                                       // XREF: .data:sessionJoinData/r
     bool active;
     // padding byte

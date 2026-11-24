@@ -36,7 +36,7 @@ struct CmdArgs // sizeof=0x28EC
 };
 
 
-struct __declspec(align(4)) cmd_function_s // sizeof=0x18
+struct __attribute__((aligned(4))) cmd_function_s // sizeof=0x18
 {                                                                             // XREF: .data:BG_EmblemsFlushResults_VAR/r
                                                                                 // .data:BG_EmblemsPurchaseBackgroundByIndex_f_VAR/r ...
         cmd_function_s *next;
