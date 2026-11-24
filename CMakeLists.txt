@@ -193,7 +193,7 @@ else()
         "${CMAKE_CURRENT_SOURCE_DIR}/compat"
         "$ENV{BO1_HEADER_SHIMS}")
     target_compile_options(BO1Zombies PRIVATE
-        -include bo1_msvc_compat.h -fpermissive -w -std=gnu++17 -mms-bitfields -mmmx -msse -msse2)
+        -include bo1_msvc_compat.h -fpermissive -w -std=gnu++17 -mms-bitfields -mmmx -msse -msse2 -g -fno-omit-frame-pointer)
 endif()
 if(MSVC)
     target_link_options(BO1Zombies PRIVATE "/PDBALTPATH:%_PDB%")

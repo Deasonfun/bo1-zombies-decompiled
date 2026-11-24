@@ -351,6 +351,12 @@ void __thiscall SDXA2RadverbEffect::Process(
                 unsigned int frameCount,
                 float *data)
 {
+    // Linux/mingw port: SND_RvFrame walks its delay lines out of bounds here (the write faults land
+    // tens of MB outside g_sd; see LINUX-PORT.md). The effect is in-place, so returning leaves the dry
+    // signal untouched -- sound still plays, it just has no reverb until this is understood.
+    (void)channelCount; (void)frameCount; (void)data;
+    return;
+
     iassert(channelCount == 4);
     iassert(params.earlySize > 0);
 
