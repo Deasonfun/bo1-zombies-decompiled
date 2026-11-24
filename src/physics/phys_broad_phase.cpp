@@ -2060,9 +2060,23 @@ void __cdecl destroy_broad_phase_group(broad_phase_group *bpg)
     p_g_list_broad_phase_group = &G_BPM->g_list_broad_phase_group;
     if ( bpg )
     {
-        PMM_VALIDATE((char *)&bpg[-1].m_list_bpi_head, 0x80u, 0x10u);
-        //phys_free_list<broad_phase_group>::remove(p_g_list_broad_phase_group, (phys_free_list<broad_phase_group>::T_internal *)&bpg[-1].m_list_bpi_head);
-        p_g_list_broad_phase_group->remove((phys_free_list<broad_phase_group>::T_internal *) &bpg[-1].m_list_bpi_head);
+        // create_broad_phase_group() allocates the free-list node with PMM_ALLOC(0x80, 16).
+        // Recover the allocation from the typed m_data member offset; the decompiled
+        // &bpg[-1].<field> expression depends on sizeof(broad_phase_group) and does not
+        // recover the PMM block in this ABI. Release with the exact allocation key.
+        using TI = phys_free_list<broad_phase_group>::T_internal;
+        static_assert(offsetof(TI, m_data) == 0x10, "broad_phase_group T_internal m_data offset mismatch");
+        static_assert(sizeof(TI) == 0x80, "broad_phase_group T_internal size mismatch");
+        TI *ti = (TI *)((char *)bpg - offsetof(TI, m_data));
+        PMM_VALIDATE((char *)ti, 0x80u, 0x10u);
+
+        p_g_list_broad_phase_group->debug_remove(ti);
+        --p_g_list_broad_phase_group->m_list_count;
+        phys_free_list<broad_phase_group>::T_internal_base *next = ti->m_next_T_internal;
+        phys_free_list<broad_phase_group>::T_internal_base *prev = ti->m_prev_T_internal;
+        prev->m_next_T_internal = next;
+        next->m_prev_T_internal = prev;
+        PMM_FREE((unsigned __int8 *)ti, 0x80u, 0x10u);
     }
 }
 

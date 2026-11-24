@@ -341,6 +341,9 @@ int __stdcall MainWndProc(HWND__ *hWnd, UINT uMsg, signed int wParam, LPARAM lPa
                 case 0x102u:
                     Sys_QueEvent(g_msgTime, SE_CHAR, wParam, 0, 0, 0);
                     return DefWindowProcA(hWnd, uMsg, wParam, lParam);
+                case 0x00FFu:
+                    IN_HandleRawInput(lParam);
+                    return DefWindowProcA(hWnd, uMsg, wParam, lParam);
                 case 0x104u:
                     if ( wParam != 13 )
                         goto LABEL_60;

@@ -4247,6 +4247,9 @@ void __cdecl CL_InitOnceForAllClients()
     nextdemo = _Dvar_RegisterString("nextdemo", (char *)"", 0, "The next demo to play");
     mortarStrikesLeft = _Dvar_RegisterInt("mortarStrikesLeft", 0, 0, 3, 0, "Mortar locations not positioned yet");
     _Dvar_RegisterBool("hud_enable", 1, 1u, "Enable the HUD display");
+    // ui/hud_zombie.menu's weaponinfo_zombie visible expression reads dvarint("splitscreen").
+    // The retail client registers it during dvar setup; without it the HUD menu evaluates false.
+    _Dvar_RegisterBool("splitscreen", 0, 0, "Whether the client is in a splitscreen session");
     _Dvar_RegisterBool("cg_blood", 1, 1u, "Show blood");
     _Dvar_RegisterBool("cg_allow_mature", g_allowMature, 0x40u, "Controls Mature Content selectability");
     if ( g_allowMature )

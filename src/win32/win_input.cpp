@@ -53,6 +53,13 @@ int window_center_y;
 
 WinMouseVars_t s_wmv;
 
+static bool s_rawMouseReady;
+static bool s_rawMouseAttempted;
+static int s_rawMouseDx;
+static int s_rawMouseDy;
+static int s_rawMouseEvents;
+static bool s_skipAfterMouseWarp;
+
 const dvar_t *in_mouse;
 //const dvar_s *gpad_present;
 int in_appactive;
@@ -92,7 +99,18 @@ void __cdecl IN_ActivateMouse(int force)
         if ( in_mouse->current.enabled )
         {
             if ( force || !s_wmv.mouseActive )
+            {
                 s_wmv.mouseActive = IN_IsForegroundWindow();
+                if ( s_wmv.mouseActive && g_wv.hWnd )
+                {
+                    tagRECT rc;
+                    GetClientRect(g_wv.hWnd, &rc);
+                    ClientToScreen(g_wv.hWnd, (tagPOINT *)&rc.left);
+                    ClientToScreen(g_wv.hWnd, (tagPOINT *)&rc.right);
+                    ClipCursor(&rc);
+                    SetCapture(g_wv.hWnd);
+                }
+            }
         }
         else
         {
@@ -106,6 +124,8 @@ void __cdecl IN_DeactivateMouse()
     if ( s_wmv.mouseInitialized && s_wmv.mouseActive )
     {
         s_wmv.mouseActive = 0;
+        ClipCursor(0);
+        ReleaseCapture();
         IN_DeactivateWin32Mouse();
     }
 }
@@ -115,13 +135,28 @@ void IN_DeactivateWin32Mouse()
     IN_ShowSystemCursor(1);
 }
 
+static void IN_TryRegisterRawMouse()
+{
+    if ( s_rawMouseReady || s_rawMouseAttempted || !g_wv.hWnd )
+        return;
+    s_rawMouseAttempted = true;
+
+    RAWINPUTDEVICE rid;
+    rid.usUsagePage = 0x01; // generic desktop
+    rid.usUsage = 0x02;     // mouse
+    rid.dwFlags = RIDEV_INPUTSINK;
+    rid.hwndTarget = g_wv.hWnd;
+    s_rawMouseReady = RegisterRawInputDevices(&rid, 1, sizeof(rid)) != 0;
+    if ( !s_rawMouseReady )
+        Com_Printf(16, "Raw mouse input unavailable (error %lu); using cursor deltas.\n", GetLastError());
+}
+
 void __cdecl IN_StartupMouse()
 {
     s_wmv.mouseInitialized = 0;
     if ( in_mouse->current.enabled )
     {
         s_wmv.mouseInitialized = 1;
-        //BLOPS_NULLSUB();
     }
     else
     {
@@ -148,6 +183,30 @@ void __cdecl IN_MouseEvent(int mstate)
             s_wmv.oldButtonState = mstate;
         }
     }
+}
+
+bool IN_HandleRawInput(LPARAM lParam)
+{
+    if ( !s_rawMouseReady || !lParam )
+        return false;
+
+    RAWINPUT raw;
+    UINT size = sizeof(raw);
+    if ( GetRawInputData((HRAWINPUT)lParam, RID_INPUT, &raw, &size, sizeof(RAWINPUTHEADER)) == (UINT)-1 )
+        return false;
+    if ( raw.header.dwType != RIM_TYPEMOUSE )
+        return false;
+
+    const RAWMOUSE &mouse = raw.data.mouse;
+    if ( ++s_rawMouseEvents == 1 )
+        Com_Printf(16, "bo1_rawmouse: first event flags=%x dx=%d dy=%d\n",
+                   mouse.usFlags, mouse.lLastX, mouse.lLastY);
+    if ( (mouse.usFlags & MOUSE_MOVE_ABSOLUTE) == 0 )
+    {
+        s_rawMouseDx += mouse.lLastX;
+        s_rawMouseDy += mouse.lLastY;
+    }
+    return true;
 }
 
 void __cdecl IN_SetCursorPos(unsigned int x, unsigned int y)
@@ -212,6 +271,7 @@ void __cdecl IN_Frame()
     }
     if ( s_wmv.mouseInitialized )
     {
+        IN_TryRegisterRawMouse();
         if ( in_appactive )
         {
             IN_ActivateMouse(0);
@@ -308,18 +368,34 @@ void IN_MouseMove()
             IN_ClampMouseMove(&curPos);
         v0 = curPos.x - s_wmv.oldPos.x;
         dy = curPos.y - s_wmv.oldPos.y;
-        if (curPos.x != s_wmv.oldPos.x || dy)
+        if ( s_skipAfterMouseWarp )
         {
-            //BLOPS_NULLSUB();
+            // Xwayland can deliver one more cursor sample from before SetCursorPos.
+            // Drop it or the camera jumps back in the previous direction.
+            v0 = 0;
+            dy = 0;
+            s_skipAfterMouseWarp = false;
         }
         s_wmv.oldPos = curPos;
         ScreenToClient(g_wv.hWnd, &curPos);
+        if ( s_rawMouseReady && s_rawMouseEvents > 0 )
+        {
+            // Relative raw input avoids the SetCursorPos recenter race under
+            // Wine/XWayland. Menus still receive the real client cursor above.
+            const int rawDx = s_rawMouseDx;
+            const int rawDy = s_rawMouseDy;
+            s_rawMouseDx = 0;
+            s_rawMouseDy = 0;
+            if ( rawDx || rawDy )
+                CL_MouseEvent(curPos.x, curPos.y, rawDx, rawDy);
+            return;
+        }
         g_wv.recenterMouse = CL_MouseEvent(curPos.x, curPos.y, v0, dy);
         if ( g_wv.recenterMouse && (v0 || dy) )
         {
             IN_RecenterMouse();
-            s_wmv.oldPos.x = window_center_x;
-            s_wmv.oldPos.y = window_center_y;
+            GetCursorPos(&s_wmv.oldPos);
+            s_skipAfterMouseWarp = true;
         }
     }
 }

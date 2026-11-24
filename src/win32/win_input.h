@@ -24,6 +24,7 @@ void __cdecl IN_DeactivateMouse();
 void IN_DeactivateWin32Mouse();
 void __cdecl IN_StartupMouse();
 void __cdecl IN_MouseEvent(int mstate);
+bool IN_HandleRawInput(LPARAM lParam);
 void __cdecl IN_SetCursorPos(unsigned int x, unsigned int y);
 void __cdecl IN_ShowSystemCursor(bool show);
 void __cdecl IN_Startup();
