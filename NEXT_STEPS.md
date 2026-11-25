@@ -118,6 +118,15 @@ filter now also logs 16 instruction bytes at EIP and 24 raw stack words
 (`BO1_HEADLESS CODE` / `BO1_HEADLESS RAWSTACK`) to settle this on the next
 fault.
 
+A 900 s soak on the next binary instead hit a **different** long-run failure:
+an assert breakpoint (`0x80000003`) with the assert
+`xanim.cpp:1984`: `info->animParent.flags & XANIM_LOOP_SYNC_TIME ?
+(currentAnimTime < 1.f) : (currentAnimTime <= 1.f)`. The raw stack held that
+assert string. `bo1_xanim.log` now records `oldTime`, `dtime`, computed time,
+cycle and flags at that assert; a following 900 s soak was clean, so it is
+intermittent too. This is separate from the `0x2C` AV and must not be
+suppressed.
+
 <details><summary>Original B notes</summary>
 
 1. `md5sum` the exe referenced by each faulting log's build log

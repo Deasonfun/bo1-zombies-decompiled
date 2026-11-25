@@ -2391,6 +2391,16 @@ void __cdecl XAnimUpdateTimeAndNotetrackSyncSubTree(
             v6 = state->currentAnimTime <= 1.0;
         if ( !v6 )
         {
+            {
+                FILE *xa = fopen("bo1_xanim.log", "a");
+                if ( xa )
+                {
+                    fprintf(xa, "LOOP_SYNC OOB oldTime=%.9g dtime=%.9g time=%.9g cycle=%d flags=0x%x\n",
+                            g_xAnimInfo[infoIndex].state.oldTime, dtime, state->currentAnimTime,
+                            cycleCount, info->animParent.flags);
+                    fclose(xa);
+                }
+            }
             v5 = va(
                          "time: %f, info->animParent.flags & XANIM_LOOP_SYNC_TIME: %d",
                          state->currentAnimTime,

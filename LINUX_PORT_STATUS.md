@@ -227,6 +227,13 @@ Process thread (`2940`), and `bo1_mile_trace.log` (file-based logs at
 `CG_DisplayMilestoneComplete`) stayed empty — the in-game milestone entry point
 is not being reached before the fault, so the reported EIP remains unreliable.
 
+A separate long-run failure appeared on a 900 s soak: assert breakpoint
+`0x80000003` for `xanim.cpp:1984`
+(`info->animParent.flags & XANIM_LOOP_SYNC_TIME ? (currentAnimTime < 1.f) :
+(currentAnimTime <= 1.f)`). `bo1_xanim.log` now records `oldTime`, `dtime`,
+computed time, cycle and flags at the assert; the next 900 s soak was clean, so
+it is intermittent as well. Do not suppress it.
+
 List audit (capacities from `live_stats.cpp`):
 
 - `s_sortedGlobalChallengeList[50]` — 11 entries built by the lifetime probe;
