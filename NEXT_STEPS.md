@@ -202,10 +202,90 @@ correctness.
   (runtime evidence) as the two canonical docs; this file
   (`NEXT_STEPS.md`) is the task queue — update it as items close.
 
-## 4. Suggested order of work
+## 4. Suggested order of work (current)
 
-A (reverb default) → B (milestone confirmation soak, can run unattended while
-doing C) → C (round numeral) → D (retail-dir isolation) → E → F → G anytime.
+Queue status: A, C, D, F, G closed; E no-action (cache warm); **B is the only
+open blocker** and gates everything below, because a crash that fires 300–580 s
+into a soak will also fire in a real play session.
+
+1. B — dry-path A/B soaks (≥ 2 × 600 s with `bo1_reverb_bypass 1`), then a
+   vectored-exception/stack-dump handler on a fresh crash. No null checks.
+2. Phase 2 item 1 (human playability) — can start in parallel once B has its
+   A/B data, since it is mostly scripting and manual observation.
+3. Phase 2 items 2–3 (bootstrap, regression soak).
+4. Phase 2 item 4 (upstreaming) and 5 (mods), then stretch goals.
 
 Each step ends with: build clean, deploy exe, headless runtime evidence
 captured, `LINUX_PORT_STATUS.md` updated, commit on `linux-mingw`.
+
+## 5. Phase 2 — strategic direction (proposed, not yet scheduled)
+
+The harness-verification era is over: the engine boots, plays Zombies, has
+working HUD/physics/input/audio, and no longer touches the retail install. The
+project's center of gravity should shift from "prove subsystems work" to
+"make it a usable, shareable, self-protecting port". Ranked by value:
+
+### 1. Human playability milestone
+
+Everything so far was proven by test clients, not a player. Deliverable: a
+person sits down and plays Kino der Toten on the desktop.
+
+- `play.sh`: desktop launch (correct `DISPLAY`/`XAUTHORITY`, `r_mode` from
+  the profile, DXVK overrides, zero test dvars) so playing doesn't require
+  remembering a 15-flag wine command.
+- Settings persistence: confirm video/audio/controls written under `players/`
+  survive restarts (the profile dir is now local — verify writes land there).
+- Desktop behaviors the harness never exercised: alt-tab, window move/resize,
+  resolution change, ESC menu → resume → quit-to-menu → relaunch into a map.
+- One long human-style session (30+ min, real inputs) as the acceptance test;
+  any `0x2C` fault during it re-opens B with a genuine repro path.
+
+### 2. Reproducible bootstrap
+
+All build knowledge currently lives in this tree and in agent notes. Rewrite
+`prepare-bo1.sh` into a one-command bootstrap on clean Ubuntu: deps
+(mingw-w64 i686, cmake, ninja, wine, Proton DXVK DLLs), header shims,
+configure, build, `mingw-run/` layout (real `main/` copy, symlinks for the
+rest), wineprefix setup with DXVK. Document in `LINUX-PORT.md`. This is the
+difference between "my machine runs it" and "anyone can build it".
+
+### 3. Automated regression soak
+
+Multiple interacting subsystems (physics, HUD, audio, milestones) are now
+live; a regression in one can masquerade as a bug in another. Nightly (or
+pre-commit) script: build → deploy → 600 s headless fight soak → grep for
+page faults/asserts → append one line to a results log. Cheap insurance;
+would have caught the reverb-promotion faults immediately instead of
+mid-investigation.
+
+### 4. Upstream the universal fixes
+
+Several fixes on `linux-mingw` are not Linux-specific — they are real engine
+bugs that MSVC happened to hide or that break any GCC/Clang build:
+`phys_broad_phase` allocation-base recovery, `fx_convert` BGRA packing,
+`live_stats` type 2/3 routing + sort-bound clamp, `screen_placement` safe
+area, and the `SND_RvFrame` miscompile (at minimum as a documented GCC
+workaround). Split the branch into "portability shims" (compat headers, CMake
+GCC branch, header case aliases — keep local) vs "engine fixes" (offer to
+MisaDev4 as PRs/issues). This also cross-validates the fixes against the
+original MSVC target and gives the project community visibility.
+
+### 5. Modding pipeline on Linux
+
+The repo's stated purpose is engine-level mods. Verify what a modder can
+actually do here: load a GSC mod from `mods/`, and check whether the in-repo
+`tools/` (map kit, launcher) build under the same mingw path or need Wine.
+Document the working mod workflow; engine-mod support is what makes this port
+more than a curiosity.
+
+### 6. Stretch: local co-op / listen server
+
+`net_ip` and the MP code paths exist. Two Wine instances, one hosting a listen
+server on localhost — if Zombies co-op works locally, it's the headline
+feature of the whole port. High risk (networking under Wine, split-client
+timing), so only after 1–3 are solid.
+
+### 7. Long shot: native Linux target
+
+The Wine+DXVK path works; a native SDL2/Vulkan platform layer (T5Jool-style)
+is a different project. Park unless the user explicitly wants native.
