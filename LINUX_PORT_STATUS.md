@@ -61,9 +61,13 @@ The original broad-phase-info fix was therefore necessary but not sufficient.
    (`frameRate=48000`, `smoothing=0.5`, `earlySize=lateSize=1.0`, matrix 0),
    the first Process gets `channelCount=4`/`frameCount=480`, and a null/silent
    buffer guard is now in place, yet the process still faults with
-   `eax=0x20`, `bad=0x20` and a second fault at `bad=0x0A1D3000`. The faulting
-   instruction address is unreliable (it lands mid-instruction), so the exact
-   corrupting write is not yet isolated. Bypass must stay the default.
+   `eax=0x20`, `bad=0x20` even with `cg_drawHUD 0`. That rules out the front-end
+   milestone menu as the trigger. A second thread then faults at
+   `bad=0x0A1D3000` with `esi=0xF00`/`edi=0x780`/`ecx=0x1680`, which looks like
+   corruption of shared audio/actor state. The reported EIP resolves to
+   `SpawnSystem_ClearTimedOutInfluencers` in the current binary and lands
+   mid-instruction, so it is not a reliable instruction pointer; the exact
+   corrupting write is still not isolated. Bypass must stay the default.
 4. The GSC `poweron` mod is still unverified in-game.
 5. DirectInput console text injection via `xdotool type` remains unreliable.
 
@@ -199,6 +203,26 @@ That is out-parameter correctness, not a substitute for the missing repro.
 Note that the observed fault address `0x2C` equals `offsetof(challengeInfo_t,
 name)` (`0x20`) plus a `challenge` value of `0x0C`, so the bad value may be the
 structure pointer rather than the name string.
+
+Confirmed on the current binary: the faulting instruction is
+`0x58D8CB: mov 0x20(%eax),%eax` (load `challenge->name`) preceded by
+`cmp $0xfff,%eax` on `challenge`. In the failing run `eax` was `0x0C`, hence the
+read at `0x2C`. The non-`lifetime_` branch dereferences `challenge->name`
+without any pointer validation, so an out-parameter left unwritten is enough to
+produce this exact crash. Before the fix, `LiveStats_GetChallengeInfo` returned
+`*challenge != 0` for types 2/3 without writing the pointer; that is the
+demonstrated mechanism. With the entry zeroing, no branch can now return true
+with an unwritten pointer. Runtime verification of the original menu trigger is
+still pending because the front-end descriptor is only reached from UI
+expressions and the normal fight harness does not open those menus.
+
+Compile-time checks now assert `sizeof(challengeInfo_t) == 0x24` and
+`offsetof(challengeInfo_t, name) == 0x20`; both pass, ruling out a structure
+layout/qsort-stride mismatch.
+
+Still to test in Investigation D: weapon, attachment and killstreak list
+builds, and list rebuild/sort transitions. The lifetime sweep is clean and the
+type-3 sweep is the path that reproduces the pre-fix failure mechanism.
 
 The intermittent read at `0x2C` was reproduced deterministically and traced to
 an **uninitialized output pointer**, not to milestone string-table data.

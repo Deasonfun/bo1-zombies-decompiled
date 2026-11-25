@@ -133,6 +133,8 @@ struct challengeInfo_t // sizeof=0x24
     int prevTarget;
     const char *name;
 };
+static_assert(sizeof(challengeInfo_t) == 0x24, "challengeInfo_t layout");
+static_assert(offsetof(challengeInfo_t, name) == 0x20, "challengeInfo_t::name offset");
 
 int __cdecl LiveStats_GetDDLHeaderVersion(unsigned __int8 *statsBuffer);
 int __cdecl LiveStats_ValidateGlobalWithDDL(int controllerIndex);
