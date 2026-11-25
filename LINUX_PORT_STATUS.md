@@ -53,11 +53,11 @@ The original broad-phase-info fix was therefore necessary but not sufficient.
 
 ## Outstanding bugs
 
-1. **HUD counter menu text does not rasterize.** Ammo/points menu items execute
-   and queue draw commands, but `weaponinfo_zombie`'s text art does not reach
-   the screen. A verified effects-path fallback now draws points (bottom-left)
-   and clip ammo (bottom-right) from live player state. Round-text hudelems still
-   work; health/round-number/perk icons remain outstanding.
+1. **HUD combat verification is incomplete.** The original menu text now
+   rasterizes in the correct colors, and safe-area placement is corrected.
+   Ammo fades while idle, so a combat/fire capture is still needed to verify
+   ammo, reserve count, and perk icons. An unrelated `cl_milestone.cpp` access
+   violation was observed during a later headless soak run.
 2. Radverb/XAudio2 reverb processing remains bypassed (`SDXA2RadverbEffect::
    Process` early-return). Dry audio is unaffected.
 3. The GSC `poweron` mod is still unverified in-game.
@@ -120,20 +120,24 @@ drops the first sample after each warp, and re-reads the cursor after
 `SetCursorPos()`. A Win32 raw-input path is present but Wine did not deliver
 WM_INPUT reports here, so it remains a guarded fallback only.
 
-### 5. HUD counter text (fallback)
+### 5. HUD text color and safe-area placement
 
-`weaponinfo_zombie` loads, its menu visible expression is true (after
-registering `splitscreen`), and `CG_OwnerDraw`/`CG_DrawPlayerWeaponAmmoClip` run
-with valid weapon, font, color and screen coordinates. `UI_DrawWrappedText` and
-the menu text commands are queued with direct-screen tags, but the glyphs do not
-reach the back buffer, while hudelem text drawn immediately afterward does.
+The original `weaponinfo_zombie` path was executing correctly, but
+`Byte4PackVertexColor` was miscompiled from the decompiler's float4/union
+permutation. A direct RGBA test returned different garbage on different runs;
+ammo reached the backend with alpha zero (`0x00BD0000`), suppressing the normal
+glyph pass and making the effects/glow path look magenta.
 
-A direct comparison at the same coordinates showed the effects text path
-(`CL_DrawTextPhysicalWithEffects`) renders reliably. `CG_Draw2DInternal` now
-draws points and current clip ammo through that path after the foreground HUD
-elements, reading `cgameGlob->bgs.clientinfo[local].score.score` and
-`BG_GetAmmoInClip`. This is a verified compatibility fallback, not a replacement
-of the menu system; the original menu text path remains the open bug.
+`src/EffectsCore/fx_convert.cpp` now packs the four clamped channels explicitly
+in D3D9 memory order (B, G, R, A). The same test is deterministic and correct
+(`db d6 bd ff`), and ammo reaches the backend as `0xFFBDD6DB`.
+
+`ScrPlace_SetupFloatViewport` also hardcoded a 100% safe area for the tweakable
+HUD region. It now uses the profile's horizontal/vertical safe-area values when
+valid, with the retail-style 0.8 fallback. Ammo coordinates changed from
+`1088,695` to `1001,623`, and the round tally is no longer clipped at the left
+edge. The temporary points/ammo fallback in `CG_Draw2DInternal` was removed;
+the original menu path is active again.
 
 ## Runtime test results
 
@@ -146,10 +150,10 @@ of the menu system; the original menu text path remains the open bug.
   drift after the capture/warp fix.
 - Desktop: DXVK path reaches gameplay instead of the multi-minute "not
   responding" first spawn.
-- `hudcleanb.png` / `hudclean_run.log`: 1280x720 headless gameplay shows points
-  `500` bottom-left, clip ammo `8` bottom-right, and the scripted `Round` text.
-  The HUD menu's own text remains absent, confirming the fallback is the active
-  path.
+- `scalarhudb.png` and `safeareab.png`: original white `500` points, red round
+  tally, and centered crosshair are visible. The backend ammo trace has the
+  correct alpha/color and safe-area coordinates. The points/ammo fallback is
+  not active.
 
 ## Source files modified
 
@@ -160,15 +164,16 @@ of the menu system; the original menu text path remains the open bug.
 - `src/win32/win_input.cpp`, `src/win32/win_input.h`,
   `src/win32/win_wndproc.cpp` - cursor clip/capture, post-warp sample discard,
   guarded raw-mouse registration and WM_INPUT handling.
-- `src/cgame_mp/cg_draw_mp.cpp` - effects-path HUD fallback for live points and
-  clip ammo, drawn after foreground hudelems.
+- `src/EffectsCore/fx_convert.cpp` - deterministic scalar D3D9 BGRA packing,
+  replacing the miscompiled float4/union implementation.
+- `src/client/screen_placement.cpp` - profile/fallback safe-area values for the
+  tweakable HUD region instead of hardcoded 100%.
 - `src/physics/phys_mem_new.cpp` - not modified; all ownership checks retained.
 
 ## Remaining limitations
 
-- The original HUD menu text (`weaponinfo_zombie`) still does not rasterize;
-  points and clip ammo are supplied by the effects-path fallback. Reserve ammo,
-  health, round number, and perk icons are not yet drawn by the fallback.
+- Ammo/reserve/perk HUD still needs a live-fire verification pass; idle ammo
+  fade is expected. A separate `cl_milestone.cpp` crash remains open.
 - Reverb is bypassed, not restored.
 - MP front-end playlists still cannot populate offline; `devmap` remains the
   gameplay route.

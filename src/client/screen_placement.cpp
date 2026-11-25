@@ -3,6 +3,7 @@
 #include <cstring>
 #include <gfx_d3d/r_init.h>
 #include <client_mp/cl_main_mp.h>
+#include <win32/win_gamerprofile.h>
 
 ScreenPlacement scrPlaceView[1];
 ScreenPlacement scrPlaceFull;
@@ -68,6 +69,11 @@ void __cdecl ScrPlace_SetupFloatViewport(
         scrPlace->realViewableMax,
         scrPlace->virtualViewableMin,
         scrPlace->virtualViewableMax);
+    GamerSettingState *profile = GamerProfile_GetProfileSettings(0);
+    float safeHorz = profile && profile->safeAreaHorizontal >= 0.5f && profile->safeAreaHorizontal <= 1.0f
+                         ? profile->safeAreaHorizontal : 0.8f;
+    float safeVert = profile && profile->safeAreaVertical >= 0.5f && profile->safeAreaVertical <= 1.0f
+                         ? profile->safeAreaVertical : 0.8f;
     ScrPlace_CalcSafeAreaOffsets(
         viewportX,
         viewportY,
@@ -75,8 +81,8 @@ void __cdecl ScrPlace_SetupFloatViewport(
         viewportHeight,
         viewportWidth / adjustedRealWidth,
         viewportHeight / viewportHeight,
-        1.0,
-        1.0,
+        safeHorz,
+        safeVert,
         scrPlace->realTweakableMin,
         scrPlace->realTweakableMax,
         scrPlace->virtualTweakableMin,
