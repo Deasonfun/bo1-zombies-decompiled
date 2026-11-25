@@ -4,6 +4,8 @@
 #include <mjpeg/mjpeg.h>
 #include <mjpeg/avi.h>
 #include "snd_radverb.h"
+#include <universal/dvar.h>
+#include <qcommon/common.h>
 
 XAPO_REGISTRATION_PROPERTIES g_sourceEffectProps = {
     /* clsid                */ { 0u, 1u, 2u, { 3u, 0u, 0u, 0u, 0u, 0u, 0u, 0u } },
@@ -354,8 +356,20 @@ void __thiscall SDXA2RadverbEffect::Process(
     // Linux/mingw port: SND_RvFrame walks its delay lines out of bounds here (the write faults land
     // tens of MB outside g_sd; see LINUX-PORT.md). The effect is in-place, so returning leaves the dry
     // signal untouched -- sound still plays, it just has no reverb until this is understood.
-    (void)channelCount; (void)frameCount; (void)data;
-    return;
+    if ( !Dvar_GetBool("bo1_reverb_test") )
+    {
+        (void)channelCount; (void)frameCount; (void)data;
+        return;
+    }
+    {
+        static int logged = 0;
+        if ( !logged )
+        {
+            logged = 1;
+            Com_Printf(24, "bo1_reverb: first Process channelCount=%u frameCount=%u data=%p state=%p\n",
+                       channelCount, frameCount, data, &this->state);
+        }
+    }
 
     iassert(channelCount == 4);
     iassert(params.earlySize > 0);

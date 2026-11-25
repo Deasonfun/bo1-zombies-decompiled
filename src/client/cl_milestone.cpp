@@ -117,6 +117,15 @@ void __cdecl CL_GetFrontEndMilestoneLocalizedName(
     {
         Com_Printf(24, "bo1_fe_desc: idx=%u type=%d ctype=%p chal=%p\n",
                    index, milestoneType, challengeType, challenge);
+        {
+            FILE *dbg = fopen("bo1_fe_lookup.log", "a");
+            if ( dbg )
+            {
+                fprintf(dbg, "desc idx=%u type=%d chal=%p name=%p ctype=%p\n",
+                        index, milestoneType, challenge, challenge ? challenge->name : 0, challengeType);
+                fclose(dbg);
+            }
+        }
         if ( (unsigned int)challenge >= 0x1000 )
             Com_Printf(24, "bo1_fe_chal: name=%p type=%d index=%d\n",
                        challenge->name, challenge->type, challenge->index);
@@ -865,6 +874,15 @@ void __cdecl CL_GetFrontEndMilestoneLocalizedDesc(
     {
         Com_Printf(24, "bo1_fe_desc: idx=%u type=%d ctype=%p chal=%p\n",
                    index, milestoneType, challengeType, challenge);
+        {
+            FILE *dbg = fopen("bo1_fe_lookup.log", "a");
+            if ( dbg )
+            {
+                fprintf(dbg, "desc idx=%u type=%d chal=%p name=%p ctype=%p\n",
+                        index, milestoneType, challenge, challenge ? challenge->name : 0, challengeType);
+                fclose(dbg);
+            }
+        }
         if ( (unsigned int)challenge >= 0x1000 )
             Com_Printf(24, "bo1_fe_chal: name=%p type=%d index=%d\n",
                        challenge->name, challenge->type, challenge->index);

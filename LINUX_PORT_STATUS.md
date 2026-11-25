@@ -54,9 +54,13 @@ The original broad-phase-info fix was therefore necessary but not sufficient.
 ## Outstanding bugs
 
 1. **HUD verification is data-level complete, visual confirmation pending for perks/rounds.** Live-fire state (clip, reserve, score) is verified on the server and the HUD glyphs render and change; perk icons and round transitions have not been exercised yet.
-2. **Intermittent `cl_milestone.cpp` access violation.** Root-caused and fixed: `LiveStats_GetChallengeInfo` omitted MAP/GAMEMODE challenge types, returning an uninitialized output pointer that faulted at `0x2C`; see section 7.
-3. Radverb/XAudio2 reverb processing remains bypassed (`SDXA2RadverbEffect::`
-   Process` early-return). Dry audio is unaffected.
+2. **Intermittent `cl_milestone.cpp` access violation.** Partially fixed: `LiveStats_GetChallengeInfo` omitted MAP/GAMEMODE types (uninitialized output pointer), but the `0x2C` fault still reproduces at `CL_GetFrontEndMilestoneLocalizedDesc`/`challenge->name`; see section 7.
+3. Radverb/XAudio2 reverb processing remains bypassed
+   (`SDXA2RadverbEffect::Process` early-return). Dry audio is unaffected.
+   `bo1_reverb_test 1` runs the real DSP path and faults on the first Process
+   (`channelCount=4`, `frameCount=480`) with a read at `0x20`, confirming the
+   bypass is currently required; the corruption site inside `SND_RvFrame` is
+   not yet isolated.
 4. The GSC `poweron` mod is still unverified in-game.
 5. DirectInput console text injection via `xdotool type` remains unreliable.
 
@@ -151,10 +155,32 @@ The fight trace reports the actual weapon/ammo/score state each second:
 - `bo1_testclient_fightweapons m14` briefly held weapon 88, confirming weapon
   switching reaches the HUD path.
 
-Not yet exercised: perk-icon visibility and a round-number transition. Both
-need a longer session or an explicit test, not an engine change.
+Perk icons: the fight client buys the solo Quick Revive machine once score
+reaches 500 (`vending_revive` trigger), and the HUD then shows the teal revive
+crest at the left edge (`verify_hud_07.png`, zoom `vh7_icon.png`). That is the
+script-created perk HUD element rendering through the normal pipeline.
 
-### 7. cl_milestone.cpp crash (root-caused and fixed)
+Round transition: an earlier 430 s fight soak logged
+`mus_zombie_round_over` (233 s) followed by `mus_zombie_round_start` (243 s),
+so the script round transition runs in this build. A clean before/after
+screenshot of the round numeral was not captured; the later capture run hit the
+still-open `cl_milestone.cpp` fault before completing round 1.
+
+### 7. cl_milestone.cpp crash (partial fix; still open)
+
+**Update after `7d13a4e`:** the crash is NOT eliminated. A later normal fight
+soak faulted again on a read at `0x2C`, this time at
+`BO1Zombies.exe+0x58D8CB`, which resolves to
+`Com_sprintf(statName, 0x100, "%s%s", "lifetime_", challenge->name)` in
+`CL_GetFrontEndMilestoneLocalizedDesc`. The `challenge` pointer was accepted by
+`LiveStats_GetChallengeInfo`, but its `name` field was `0x2C`; the file-based
+lookup trace did not fire in a following 3-minute run, so the exact caller and
+list entry are not yet captured. The faulting address also lands mid-instruction
+with an unreliable frame chain, which is consistent with stack/memory corruption
+before the dereference rather than a clean bad-string read.
+
+The `LiveStats_GetChallengeInfo` gap for types 2/3 was real and is fixed, but it
+is not sufficient. Treat the milestone crash as open.
 
 The intermittent read at `0x2C` was reproduced deterministically and traced to
 an **uninitialized output pointer**, not to milestone string-table data.

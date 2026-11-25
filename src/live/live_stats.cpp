@@ -1213,6 +1213,16 @@ bool __cdecl StringBeginsWith(const char *prefix, const char *name)
 
 bool __cdecl LiveStats_GetChallengeInfo(challengeInfo_t **challenge, unsigned int challengeNum, int type)
 {
+    {
+        FILE *dbg = fopen("bo1_fe_lookup.log", "a");
+        if ( dbg )
+        {
+            fprintf(dbg, "lookup type=%d num=%u counts g=%u c=%u wg=%u at=%u\n",
+                    type, challengeNum, s_numSortedGlobalChallenges, s_numSortedChallenges,
+                    s_numSortedWeaponGroup, s_numSortedAttachments);
+            fclose(dbg);
+        }
+    }
     if ( type == 1 || type == 6 || type == 7 )
     {
         if ( challengeNum >= s_numSortedChallenges )
