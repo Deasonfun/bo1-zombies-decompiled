@@ -399,13 +399,18 @@ the section 7 milestone/UI issue, not as a DSP fault.
 
 ## Remaining limitations
 
-- Perk icons and a round-number transition have not been exercised visually;
-  live-fire clip/reserve/score and weapon switch are verified. The intermittent
-  `cl_milestone.cpp` crash remains open.
-- Reverb is bypassed, not restored.
+- The intermittent `0x2C` milestone/UI crash remains open. Both post-promotion
+  faults (`reverb_default_soak.log` ~300 s, `reverb_default_soak2.log` ~580 s,
+  read `0x2C` at `+0x58DB9B`, main thread) occurred in **default-audio** runs;
+  the clean 650 s default-audio soak is `miletrace_soak.log`. Until a
+  default-audio run with `bo1_reverb_bypass 1` either reproduces or clears the
+  fault, a DSP-adjacent trigger is not fully excluded — thread ids differing
+  from the audio Process thread argues against it but is not proof.
+- A live round-transition flash has not been captured; the round numeral itself
+  is verified (round 1 = one red tally; forced round 6 via
+  `bo1_testclient_round` = five-plus-one, `round1_headless_run.log` /
+  `round6_headless_run.log`).
 - MP front-end playlists still cannot populate offline; `devmap` remains the
   gameplay route.
-- The run directory still symlinks the retail `main/` folder, so the engine
-  writes `console_mp.log` into the installed game directory.
-- DXVK shader compilation causes small hitches as new effects are encountered;
-  gameplay is responsive but not yet fully smooth.
+- DXVK state cache is active and warm (`~/.cache/dxvk/*.dxvk.bin`, 106 MB);
+  residual shader hitches, if any, need a before/after comparison run.

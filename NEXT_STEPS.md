@@ -103,6 +103,16 @@ fault (or add a vectored handler that dumps the stack and module map for the
 main thread), and treat the `0x2C` value as `challenge`/object + 0x20 until an
 instruction boundary is confirmed. Do NOT add defensive null checks.
 
+Also run the A/B control that is still missing: both faults occurred in
+default-audio runs (`reverb_default_soak.log` ~300 s, `reverb_default_soak2.log`
+~580 s) and the one clean 650 s default-audio soak (`miletrace_soak.log`) is a
+single sample. Soak ≥ 600 s with `bo1_reverb_bypass 1` (dry path, everything
+else identical): if the fault still appears, DSP involvement is ruled out
+empirically, not just by thread ids; if it disappears across ≥ 2 runs, treat the
+DSP as a suspect and bisect from there. Note the faulting EIP moved
+(`+0x58DB9B` now vs `+0x58D8CB`/`+0x58D98B` earlier) across rebuilds, so
+re-symbolize against the exact crashing exe each time.
+
 <details><summary>Original B notes</summary>
 
 1. `md5sum` the exe referenced by each faulting log's build log
