@@ -54,10 +54,11 @@ The original broad-phase-info fix was therefore necessary but not sufficient.
 ## Outstanding bugs
 
 1. **HUD verification is data-level complete, visual confirmation pending for perks/rounds.** Live-fire state (clip, reserve, score) is verified on the server and the HUD glyphs render and change; perk icons and round transitions have not been exercised yet.
-2. Radverb/XAudio2 reverb processing remains bypassed (`SDXA2RadverbEffect::
+2. **Intermittent `cl_milestone.cpp` access violation.** Faults on a read at `0x2C` in the attachment-description path; not reproduced in three follow-up soaks, so the trigger is under investigation with a diagnostic trace in place.
+3. Radverb/XAudio2 reverb processing remains bypassed (`SDXA2RadverbEffect::`
    Process` early-return). Dry audio is unaffected.
-3. The GSC `poweron` mod is still unverified in-game.
-4. DirectInput console text injection via `xdotool type` remains unreliable.
+4. The GSC `poweron` mod is still unverified in-game.
+5. DirectInput console text injection via `xdotool type` remains unreliable.
 
 ## Root causes and fixes
 
@@ -153,6 +154,23 @@ The fight trace reports the actual weapon/ammo/score state each second:
 Not yet exercised: perk-icon visibility and a round-number transition. Both
 need a longer session or an explicit test, not an engine change.
 
+### 7. cl_milestone.cpp crash (investigation in progress)
+
+One headless soak (2026-11-25) faulted on a read at address `0x2C` in
+`CL_GetMilestoneLocalizedDesc` -> `PrepareAttachmentDescription`
+(`cl_milestone.cpp:1114`). The fault address pattern matches `statName` being
+passed as a near-null/garbage pointer before `I_stricmp`, not a valid string.
+
+Two passive soaks and one fight soak with `WINEDEBUG=+seh` did not reproduce it,
+so the trigger is intermittent. A diagnostic trace now logs every
+`MILESTONE_ATTACHMENTS` entry with `statName`/index/tier, and flags a
+`statName < 0x1000` as `bo1_milestone_badstat` before the dereference.
+
+Root cause is not yet established. Candidates under review: uninitialized
+`statName` in `cg_ui_animate_mp.cpp`, a stale/lifetime-invalid string-table
+value from `CL_GetMilestoneData`, or ABI drift in `XAssetHeader`/`StringTable`
+handling. No null check or exception suppression has been added.
+
 ## Runtime test results
 
 - `physdiag_run.log` / captured `console_mp.log`: two verified deaths and two
@@ -184,12 +202,15 @@ need a longer session or an explicit test, not an engine change.
   replacing the miscompiled float4/union implementation.
 - `src/client/screen_placement.cpp` - profile/fallback safe-area values for the
   tweakable HUD region instead of hardcoded 100%.
+- `src/client/cl_milestone.cpp` - diagnostic trace for the intermittent
+  attachment-description fault (no behavior change, no null check added).
 - `src/physics/phys_mem_new.cpp` - not modified; all ownership checks retained.
 
 ## Remaining limitations
 
-- Ammo/reserve/perk HUD still needs a live-fire verification pass; idle ammo
-  fade is expected. A separate `cl_milestone.cpp` crash remains open.
+- Perk icons and a round-number transition have not been exercised visually;
+  live-fire clip/reserve/score and weapon switch are verified. The intermittent
+  `cl_milestone.cpp` crash remains open.
 - Reverb is bypassed, not restored.
 - MP front-end playlists still cannot populate offline; `devmap` remains the
   gameplay route.

@@ -1042,6 +1042,15 @@ char __cdecl CL_GetMilestoneLocalizedDesc(
 {
     char couldLocalize; // [esp+7h] [ebp-1h]
 
+    if ( milestoneType == MILESTONE_ATTACHMENTS )
+    {
+        if ( statName && (unsigned int)statName >= 0x1000 )
+            Com_Printf(24, "bo1_milestone_desc: type=%d statName=%p \"%s\" idx=%d tier=%d\n",
+                       milestoneType, statName, statName, statsTableIndex, milestoneTier);
+        else
+            Com_Printf(24, "bo1_milestone_badstat: type=%d statName=%p idx=%d tier=%d\n",
+                       milestoneType, statName, statsTableIndex, milestoneTier);
+    }
     if ( stringLength < 256
         && !Assert_MyHandler(
                     "C:\\projects_pc\\cod\\codsrc\\src\\client_mp\\cl_milestone.cpp",
