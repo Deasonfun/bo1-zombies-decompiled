@@ -265,6 +265,30 @@ static LONG __stdcall Sys_HeadlessExceptionFilter(_EXCEPTION_POINTERS *info)
         (unsigned int)info->ContextRecord->Esi,
         (unsigned int)info->ContextRecord->Edi,
         rec->NumberParameters > 1 ? (unsigned int)rec->ExceptionInformation[1] : 0u);
+    // instruction bytes at the fault (guarded: the address may be bogus)
+    if ( !IsBadReadPtr((void *)rec->ExceptionAddress, 16) )
+    {
+        const unsigned char *code = (const unsigned char *)rec->ExceptionAddress;
+        char bytes[64];
+        int n = 0;
+        for ( int i = 0; i < 16; ++i )
+            n += _snprintf(bytes + n, sizeof(bytes) - n, "%02X ", code[i]);
+        Sys_HeadlessEmergencyLog("BO1_HEADLESS CODE: %s\n", bytes);
+    }
+    else
+    {
+        Sys_HeadlessEmergencyLog("BO1_HEADLESS CODE: <unreadable>\n");
+    }
+    // raw stack words around ESP (the EBP chain is often unreliable)
+    if ( !IsBadReadPtr((void *)info->ContextRecord->Esp, 4 * 24) )
+    {
+        const unsigned int *raw = (const unsigned int *)info->ContextRecord->Esp;
+        char words[512];
+        int n = 0;
+        for ( int i = 0; i < 24 && n < (int)sizeof(words) - 12; ++i )
+            n += _snprintf(words + n, sizeof(words) - n, "%08X ", raw[i]);
+        Sys_HeadlessEmergencyLog("BO1_HEADLESS RAWSTACK: %s\n", words);
+    }
     // the return addresses on the faulting stack that point into this module, innermost first (a stack scan, so
     // stale words can appear): feed the offsets to llvm-symbolizer for a call stack
     if (module && module == GetModuleHandleA(NULL))

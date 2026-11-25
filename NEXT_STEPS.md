@@ -103,17 +103,20 @@ fault (or add a vectored handler that dumps the stack and module map for the
 main thread), and treat the `0x2C` value as `challenge`/object + 0x20 until an
 instruction boundary is confirmed. Do NOT add defensive null checks.
 
-Also run the A/B control that is still missing: both faults occurred in
-default-audio runs (`reverb_default_soak.log` ~300 s, `reverb_default_soak2.log`
-~580 s) and the one clean 650 s default-audio soak (`miletrace_soak.log`) is a
-single sample. `dry_bypass_soak.log` (15:14, dry path) is one clean dry sample —
-not yet cited in the docs and not enough on its own. Soak ≥ 600 s with
-`bo1_reverb_bypass 1` (dry path, everything else identical) at least twice more:
-if the fault still appears on dry, DSP involvement is ruled out empirically, not
-just by thread ids; if dry stays clean while default audio keeps faulting, treat
-the DSP as a suspect and bisect from there. Note the faulting EIP moved
-(`+0x58DB9B` now vs `+0x58D8CB` earlier) across rebuilds, so re-symbolize
-against the exact crashing exe each time.
+Dry-path A/B result: `dry_bypass_soak.log` (650 s) and `dry_bypass_soak2.log`
+(650 s) were clean, but `dry_bypass_soak3.log` faulted at ~5 min with the same
+`bad=0x2C`, `esi=0x0000000C`, `edi=0x10756B08` and main thread. The fault is
+therefore **not** dependent on the Radverb DSP; the DSP is exonerated
+empirically, not just by thread id. The default-audio record is 1 clean /
+2 faults, the dry record 2 clean / 1 fault — same underlying bug.
+
+The new EIP `+0x58DD2B` resolves near the WEAPON case of
+`CL_GetInGameMilestoneLocalizedDesc`, but the file traces at
+`CL_GetMilestoneData`/`CL_GetInGameMilestoneLocalizedDesc`/`CG_DisplayMilestoneComplete`
+never fired, so the EIP is still not a reliable instruction boundary. The crash
+filter now also logs 16 instruction bytes at EIP and 24 raw stack words
+(`BO1_HEADLESS CODE` / `BO1_HEADLESS RAWSTACK`) to settle this on the next
+fault.
 
 <details><summary>Original B notes</summary>
 
