@@ -53,11 +53,7 @@ The original broad-phase-info fix was therefore necessary but not sufficient.
 
 ## Outstanding bugs
 
-1. **HUD combat verification is incomplete.** The original menu text now
-   rasterizes in the correct colors, and safe-area placement is corrected.
-   Ammo fades while idle, so a combat/fire capture is still needed to verify
-   ammo, reserve count, and perk icons. An unrelated `cl_milestone.cpp` access
-   violation was observed during a later headless soak run.
+1. **HUD verification is data-level complete, visual confirmation pending for perks/rounds.** Live-fire state (clip, reserve, score) is verified on the server and the HUD glyphs render and change; perk icons and round transitions have not been exercised yet.
 2. Radverb/XAudio2 reverb processing remains bypassed (`SDXA2RadverbEffect::
    Process` early-return). Dry audio is unaffected.
 3. The GSC `poweron` mod is still unverified in-game.
@@ -139,6 +135,24 @@ valid, with the retail-style 0.8 fallback. Ammo coordinates changed from
 edge. The temporary points/ammo fallback in `CG_Draw2DInternal` was removed;
 the original menu path is active again.
 
+### 6. HUD live-fire verification (Phase 1)
+
+`bo1_testclient_fight 1` drives the local player through normal user commands.
+The fight trace reports the actual weapon/ammo/score state each second:
+
+- M1911 (weapon 4) clip decreased 6 -> 4 -> 2 while reserve stayed 18.
+- A reload then moved rounds from reserve to clip: clip 2 -> 5 and reserve
+  18 -> 12.
+- Score increased across kills: 250 -> 360 -> 400 -> 520 -> 620.
+- HUD captures at those moments show the ammo glyphs appearing and changing in
+  the corrected bottom-right position; OCR on the later frame reads "4 12"
+  (clip/reserve) and "620" (score). The round tally and crosshair stay present.
+- `bo1_testclient_fightweapons m14` briefly held weapon 88, confirming weapon
+  switching reaches the HUD path.
+
+Not yet exercised: perk-icon visibility and a round-number transition. Both
+need a longer session or an explicit test, not an engine change.
+
 ## Runtime test results
 
 - `physdiag_run.log` / captured `console_mp.log`: two verified deaths and two
@@ -154,6 +168,8 @@ the original menu path is active again.
   tally, and centered crosshair are visible. The backend ammo trace has the
   correct alpha/color and safe-area coordinates. The points/ammo fallback is
   not active.
+- `hudfight_run.log` / `hudm14_run.log`: live-fire clip/reserve/score
+  transitions and a weapon switch, matching HUD captures (`hudfight_*.png`).
 
 ## Source files modified
 
