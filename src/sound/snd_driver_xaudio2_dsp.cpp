@@ -288,6 +288,11 @@ SDXA2MasterBusEffect::SDXA2MasterBusEffect()
     //this->SDXA2Effect::IXAPOParameters::IUnknown::__vftable = (IXAPOParameters_vtbl *)&SDXA2MasterBusEffect::`vftable'{for `IXAPOParameters'};
     memset((unsigned __int8 *)&this->params, 0, sizeof(this->params));
     memset((unsigned __int8 *)this->state, 0, sizeof(this->state));
+    // unity default: an unset eqG of 0 zeroes the entire master bus
+    this->params.eqG = 1.0f;
+    this->params.limitE = 1.0f;
+    this->params.limitPG = 1.0f;
+    this->params.limitMG = 1.0f;
     //return this;
 }
 
@@ -385,8 +390,10 @@ void __thiscall SDXA2RadverbEffect::Process(
         if ( !logged )
         {
             logged = 1;
-            Com_Printf(24, "bo1_reverb: first Process thread=%u channelCount=%u frameCount=%u data=%p state=%p\n",
-                       (unsigned)GetCurrentThreadId(), channelCount, frameCount, data, &this->state);
+            Com_Printf(24, "bo1_reverb: first Process thread=%u channelCount=%u frameCount=%u data=%p state=%p dry=%.3f early=%.3f late=%.3f ret=%.3f esize=%.3f lsize=%.3f\n",
+                       (unsigned)GetCurrentThreadId(), channelCount, frameCount, data, &this->state,
+                       this->params.dryGain, this->params.earlyGain, this->params.lateGain,
+                       this->params.returnGain, this->params.earlySize, this->params.lateSize);
         }
     }
 
@@ -406,7 +413,19 @@ void __thiscall SDXA2RadverbEffect::Process(
         this->temp,
         &this->temp[2 * frameCount]);
 
-    memcpy(data, this->temp, frameCount * 4 * channelCount);
+    {
+        float wet = Dvar_GetFloat("bo1_reverb_wet");
+        if ( wet != 1.0f )
+        {
+            unsigned int n = frameCount * 4;
+            for ( unsigned int i = 0; i < n; ++i )
+                this->temp[i] *= wet;
+        }
+    }
+
+    // temp holds four planes of frameCount floats; the old copy multiplied the
+    // length by channelCount (4) again and overran the in-place buffer.
+    memcpy(data, this->temp, frameCount * 4 * sizeof(float));
 }
 
 void STDMETHODCALLTYPE SDXA2RadverbEffect::SetParameters(const void *pParams, unsigned int cbParams)

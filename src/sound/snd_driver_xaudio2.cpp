@@ -124,6 +124,10 @@ IXAudio2SubmixVoice *__cdecl SD_CreateBus(
     XAUDIO2_EFFECT_DESCRIPTOR effectDescriptors[1]; // [esp+12Ch] [ebp-14h] BYREF
     XAUDIO2_SEND_DESCRIPTOR outputSend; // [esp+138h] [ebp-8h] BYREF
 
+    if ( Dvar_GetBool("bo1_dsp_off") )
+        dsp = 0;
+    else if ( stage >= 1 && stage <= 3 && (Dvar_GetInt("bo1_dsp_mask") & (1 << (stage - 1))) == 0 )
+        dsp = 0;
     outputSend.Flags = 0;
     outputSend.pOutputVoice = outputVoice;
     sends.SendCount = 1;
@@ -975,7 +979,8 @@ void __cdecl SD_PreUpdate()
     //    &g_sd.radverbParams,
     //    100,
     //    0);
-    g_sd.radverbBus->SetEffectParameters(0, &g_sd.radverbParams, 100, 0);
+    if ( !Dvar_GetBool("bo1_dsp_off") && (Dvar_GetInt("bo1_dsp_mask") & 1) )
+        g_sd.radverbBus->SetEffectParameters(0, &g_sd.radverbParams, 100, 0);
     memset((unsigned __int8 *)&g_sd.masterParams, 0, sizeof(g_sd.masterParams));
     master = SND_GetMasterCurrent();
     g_sd.masterParams.lowE = master->lowE;
@@ -995,6 +1000,20 @@ void __cdecl SD_PreUpdate()
     g_sd.masterParams.hiF = master->hiF;
     g_sd.masterParams.hiQ = master->hiQ;
     g_sd.masterParams.eqG = master->eqG;
+    {
+        static int loggedMaster = 0;
+        if ( !loggedMaster )
+        {
+            loggedMaster = 1;
+            FILE *mf = fopen("bo1_audiolvl.log", "a");
+            if ( mf )
+            {
+                fprintf(mf, "masterParams eqG=%.6f lowE=%.6f lowG=%.6f limitE=%.6f limitPG=%.6f\n",
+                        g_sd.masterParams.eqG, master->lowE, master->lowG, master->limitE, master->limitPG);
+                fclose(mf);
+            }
+        }
+    }
     g_sd.masterParams.limitE = master->limitE;
     g_sd.masterParams.limitPG = master->limitPG;
     g_sd.masterParams.limitMG = master->limitMG;
@@ -1002,7 +1021,11 @@ void __cdecl SD_PreUpdate()
     g_sd.masterParams.limitR = master->limitR;
     g_sd.masterParams.limitTA = master->limitTA;
     g_sd.masterParams.limitTR = master->limitTR;
-    g_sd.masterBus->SetEffectParameters(0, &g_sd.masterParams, 96u, 0);
+    if ( !Dvar_GetBool("bo1_dsp_off") && (Dvar_GetInt("bo1_dsp_mask") & 4) )
+        g_sd.masterBus->SetEffectParameters(0, &g_sd.masterParams, 96u, 0);
+    // Wine does not always deliver SetEffectParameters to the XAPO; keep the
+    // object's params authoritative so an unset eqG cannot mute the bus.
+    g_sd.masterDsp.params = g_sd.masterParams;
     g_sd.novoiceParams.compE = 0.0;
     g_sd.novoiceParams.compPG = 0.0;
     g_sd.novoiceParams.compMG = 0.0;
@@ -1011,7 +1034,8 @@ void __cdecl SD_PreUpdate()
     g_sd.novoiceParams.compTA = 0.0;
     g_sd.novoiceParams.compTR = 0.0;
     g_sd.novoiceParams = *(snd_dsp_master_no_voice_params *)&master->compE;
-    g_sd.novoiceBus->SetEffectParameters(0, &g_sd.novoiceParams, 28u, 0);
+    if ( !Dvar_GetBool("bo1_dsp_off") && (Dvar_GetInt("bo1_dsp_mask") & 2) )
+        g_sd.novoiceBus->SetEffectParameters(0, &g_sd.novoiceParams, 28u, 0);
 }
 
 void __cdecl SD_PauseVoice(int voiceIndex)

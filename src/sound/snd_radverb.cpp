@@ -12,7 +12,7 @@ void __cdecl SND_RvParamsDefault(snd_rv_params *params)
     params->lateGain = 1.0f;
     params->smoothing = 0.5f;
     params->diffusion = 0.5f;
-    params->dryGain = 0.0;
+    params->dryGain = 0.0f;
     params->earlyTime = 0.8f;
     params->lateTime = 0.8f;
     params->earlyLpf = 0.0;

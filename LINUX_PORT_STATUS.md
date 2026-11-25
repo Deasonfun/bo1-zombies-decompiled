@@ -364,6 +364,30 @@ main-thread `0x2C` faults occurred in default-audio runs at ~300 s and ~580 s;
 their thread ids differ from the audio Process thread and they are tracked as
 the section 7 milestone/UI issue, not as a DSP fault.
 
+**Audio audibility (fixed, user-verified).** Three separate defects kept the
+mix silent or reverberant:
+
+1. `SDXA2MasterBusEffect`'s params stayed all-zero (`eqG=0`) because Wine did
+   not deliver `SetEffectParameters` to the XAPO. `SND_DspScaleCache` therefore
+   zeroed every sample on the master bus. The object now defaults to unity
+   (`eqG/limitE/limitPG/limitMG=1`) and `SD_SetMasterParams` copies
+   `masterParams` into `g_sd.masterDsp.params` directly. Verified at runtime:
+   `eqG=1.0126 limitE=1.0000 limitPG=0.9766 limitMG=0.4999`, in/out peaks
+   nonzero.
+2. The Radverb copy-back used `frameCount * 4 * channelCount` floats (7680) out
+   of a 1920-float scratch buffer, a 4× in-place overrun on every Process call.
+   Corrected to `frameCount * 4 * sizeof(float)`.
+3. Kino's Radverb asset is maxed (`dry=0 early=late=return=1.0`), which sounded
+   like a small tiled room. `bo1_reverb_wet` (float, default 0.35) scales the
+   wet return; user confirmed the 35% balance is "close to right".
+
+Isolation evidence: `bo1_dsp_off 1` (no bus effects) played clean; with
+`bo1_dsp_mask` 1/2/4 the Radverb-only and master-only buses were tested
+separately, and the zero-`eqG` master was the silencer. `bo1_reverb_bypass 1`
+still passes the dry mix and also sounds clean. Desktop runs during this work
+also reproduced the milestone `0x2C` fault (`read 0x22/0x2C at +0x58DD2B`), so
+that open issue is unchanged.
+
 ## Runtime test results
 
 - `localmain_run.log`: `mingw-run/main` is a real 7.0 GB copy of retail
