@@ -478,6 +478,8 @@ void __cdecl CG_RegisterDvars()
     lastStandSwayAccel = _Dvar_RegisterFloat("lastStandSwayAccel", 0.050000001f, 0.0f, FLT_MAX, 0, "");
     lastStandSwayMaxDrift = _Dvar_RegisterFloat("lastStandSwayMaxDrift", 1.0f, 0.0f, 180.0f, 0, "");
     cg_drawHUD = _Dvar_RegisterBool("cg_drawHUD", 1, 0, "");
+    _Dvar_RegisterBool("bo1_milestone_probe", 0, 0,
+                       "test: exercise every retail attachment milestone description once");
     hud_drawHUD = _Dvar_RegisterBool("hud_drawHUD", 1, 0x1000u, "");
     _Dvar_RegisterFloat("cg_dissolveTransitionTime", 0.625f, 0.0f, 10.0f, 0x80u, "");
     // zombies: SP 0x004A6D69 (bool 1, flags 0x1000); _utility::get_eye reads GetDvarInt() on a linked player

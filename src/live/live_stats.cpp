@@ -1177,6 +1177,8 @@ unsigned int __cdecl LiveStats_GetChallengeCount(int type)
         case 4:
             return s_numSortedWeaponGroup;
         case 0:
+        case 2:
+        case 3:
             return s_numSortedGlobalChallenges;
         case 5:
             return s_numSortedAttachments;
@@ -1223,20 +1225,25 @@ bool __cdecl LiveStats_GetChallengeInfo(challengeInfo_t **challenge, unsigned in
             return 0;
         *challenge = &s_sortedWeaponGroupList[challengeNum];
     }
-    else if ( type )
+    else if ( type == 5 )
     {
-        if ( type == 5 )
-        {
-            if ( challengeNum >= s_numSortedAttachments )
-                return 0;
-            *challenge = &s_sortedAttachmentsList[challengeNum];
-        }
+        if ( challengeNum >= s_numSortedAttachments )
+            return 0;
+        *challenge = &s_sortedAttachmentsList[challengeNum];
     }
-    else
+    else if ( !type || type == 2 || type == 3 )
     {
+        // MILESTONE_GLOBAL, MILESTONE_MAP and MILESTONE_GAMEMODE are all built into
+        // s_sortedGlobalChallengeList (see LiveStats_AddGamemodeChallenge).
         if ( challengeNum >= s_numSortedGlobalChallenges )
             return 0;
         *challenge = &s_sortedGlobalChallengeList[challengeNum];
+    }
+    else
+    {
+        // Unknown milestone type: fail instead of leaving *challenge uninitialized.
+        *challenge = 0;
+        return 0;
     }
     return *challenge != 0;
 }
@@ -2534,6 +2541,15 @@ void __cdecl LiveStats_SortPercentageCompleted(int type)
                 0x24u,
                 (int (__cdecl *)(const void *, const void *))LiveStats_ChallengeComparePercentageCompleted);
             break;
+        case 0:
+        case 2:
+        case 3:
+            qsort(
+                s_sortedGlobalChallengeList,
+                s_numSortedGlobalChallenges,
+                0x24u,
+                (int (__cdecl *)(const void *, const void *))LiveStats_ChallengeComparePercentageCompleted);
+            break;
         default:
             if ( type )
             {
@@ -2614,6 +2630,15 @@ void __cdecl LiveStats_SortNearestToCompletion(int type)
                 0x24u,
                 (int (__cdecl *)(const void *, const void *))LiveStats_ChallengeCompareNumToTargetValue);
             break;
+        case 0:
+        case 2:
+        case 3:
+            qsort(
+                s_sortedGlobalChallengeList,
+                s_numSortedGlobalChallenges,
+                0x24u,
+                (int (__cdecl *)(const void *, const void *))LiveStats_ChallengeCompareNumToTargetValue);
+            break;
         default:
             if ( type )
             {
@@ -2664,6 +2689,15 @@ void __cdecl LiveStats_SortReward(int type)
             qsort(
                 s_sortedWeaponGroupList,
                 s_numSortedWeaponGroup,
+                0x24u,
+                (int (__cdecl *)(const void *, const void *))LiveStats_ChallengeCompareReward);
+            break;
+        case 0:
+        case 2:
+        case 3:
+            qsort(
+                s_sortedGlobalChallengeList,
+                s_numSortedGlobalChallenges,
                 0x24u,
                 (int (__cdecl *)(const void *, const void *))LiveStats_ChallengeCompareReward);
             break;
@@ -2720,6 +2754,15 @@ void __cdecl LiveStats_SortDefault(int type)
             qsort(
                 s_sortedWeaponGroupList,
                 s_numSortedWeaponGroup,
+                0x24u,
+                (int (__cdecl *)(const void *, const void *))LiveStats_ChallengeCompareDefault);
+            break;
+        case 0:
+        case 2:
+        case 3:
+            qsort(
+                s_sortedGlobalChallengeList,
+                s_numSortedGlobalChallenges,
                 0x24u,
                 (int (__cdecl *)(const void *, const void *))LiveStats_ChallengeCompareDefault);
             break;

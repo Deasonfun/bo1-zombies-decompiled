@@ -54,7 +54,7 @@ The original broad-phase-info fix was therefore necessary but not sufficient.
 ## Outstanding bugs
 
 1. **HUD verification is data-level complete, visual confirmation pending for perks/rounds.** Live-fire state (clip, reserve, score) is verified on the server and the HUD glyphs render and change; perk icons and round transitions have not been exercised yet.
-2. **Intermittent `cl_milestone.cpp` access violation.** Faults on a read at `0x2C` in the attachment-description path; not reproduced in three follow-up soaks, so the trigger is under investigation with a diagnostic trace in place.
+2. **Intermittent `cl_milestone.cpp` access violation.** Root-caused and fixed: `LiveStats_GetChallengeInfo` omitted MAP/GAMEMODE challenge types, returning an uninitialized output pointer that faulted at `0x2C`; see section 7.
 3. Radverb/XAudio2 reverb processing remains bypassed (`SDXA2RadverbEffect::`
    Process` early-return). Dry audio is unaffected.
 4. The GSC `poweron` mod is still unverified in-game.
@@ -154,30 +154,72 @@ The fight trace reports the actual weapon/ammo/score state each second:
 Not yet exercised: perk-icon visibility and a round-number transition. Both
 need a longer session or an explicit test, not an engine change.
 
-### 7. cl_milestone.cpp crash (investigation in progress)
+### 7. cl_milestone.cpp crash (root-caused and fixed)
 
-One headless soak (2026-11-25) faulted on a read at address `0x2C` in
-`CL_GetMilestoneLocalizedDesc` -> `PrepareAttachmentDescription`
-(`cl_milestone.cpp:1114`). The fault address pattern matches `statName` being
-passed as a near-null/garbage pointer before `I_stricmp`, not a valid string.
+The intermittent read at `0x2C` was reproduced deterministically and traced to
+an **uninitialized output pointer**, not to milestone string-table data.
 
-Two passive soaks and one fight soak with `WINEDEBUG=+seh` did not reproduce it,
-so the trigger is intermittent. A diagnostic trace now logs every
-`MILESTONE_ATTACHMENTS` entry with `statName`/index/tier, and flags a
-`statName < 0x1000` as `bo1_milestone_badstat` before the dereference.
+Activation paths that reach the milestone descriptors:
 
-Root cause is not yet established. Candidates under review: uninitialized
-`statName` in `cg_ui_animate_mp.cpp`, a stale/lifetime-invalid string-table
-value from `CL_GetMilestoneData`, or ABI drift in `XAssetHeader`/`StringTable`
-handling. No null check or exception suppression has been added.
+- In-game milestone popup: the server client command `[` selects
+  `CG_ServerCommand` case `0x5B` -> `CG_AnimateUI` -> subcommand `d` ->
+  `CG_DisplayMilestoneComplete` -> `CL_GetInGameMilestoneLocalizedDesc` ->
+  `CL_GetMilestoneLocalizedDesc`.
+- Front-end/HUD expressions: `com_expressions_eval` `GetDescription` /
+  `GetChallengeName` -> `CL_GetFrontEndMilestoneLocalizedDesc` ->
+  `LiveStats_GetChallengeInfo` -> `CL_GetMilestoneLocalizedDesc`.
 
-Provenance logging is now in place at three layers: `CL_GetMilestoneData`
-(`bo1_milestone_data`), both cgame call sites (`bo1_milestone_callsite` /
-`bo1_milestone_callsite_endgame`), and the descriptor entry
-(`bo1_milestone_desc` / `bo1_milestone_badstat`). None of these have fired
-across three passive soaks and two fight soaks, so no milestone popup has been
-observed on the current harness at all — the original fault's trigger has not
-been reproduced.
+Root cause: `LiveStats_GetChallengeInfo` handled types 0, 1, 4, 5, 6 and 7 but
+had **no branch for `MILESTONE_MAP` (2) or `MILESTONE_GAMEMODE` (3)**. For
+those types it fell through and executed `return *challenge != 0` on the
+caller's **uninitialized local `challengeInfo_t *challenge`**. When the stack
+slot was non-null, the caller read `challenge->name` and faulted; the observed
+garbage pointer was `0x2C`. `LiveStats_GetChallengeCount` and the four
+`LiveStats_Sort*` switches had the same gap. Gamemode challenges are built into
+`s_sortedGlobalChallengeList` (`LiveStats_AddGamemodeChallenge`), so types 2
+and 3 belong in the global branch.
+
+Fix (`src/live/live_stats.cpp`):
+
+- `LiveStats_GetChallengeInfo`: types 0, 2 and 3 now use
+  `s_sortedGlobalChallengeList`/`s_numSortedGlobalChallenges`; types 5, 4, and
+  0/1/6/7 unchanged; unknown types now set `*challenge = 0` and return false
+  instead of returning an undefined pointer.
+- `LiveStats_GetChallengeCount`: types 2 and 3 return
+  `s_numSortedGlobalChallenges`.
+- `LiveStats_SortPercentageCompleted`, `LiveStats_SortNearestToCompletion`,
+  `LiveStats_SortReward`, `LiveStats_SortDefault`: types 2 and 3 sort the
+  global list, matching where those challenges are stored.
+
+Deterministic test switch: `bo1_milestone_probe` (bool, default 0). When enabled
+it walks `mp/statsmilestones1..4.csv`, calls the real attachment descriptor for
+every `attachment` row, and once calls the front-end descriptor for every
+challenge type/index. Default gameplay is untouched.
+
+Runtime evidence:
+
+- Probe found all four milestone tables resident and valid:
+  tier1 `0x04317BB0` (226 rows), tier2 `0x04317BC4` (256), tier3 `0x04317BD8`
+  (141), tier4 `0x04317BEC` (177), 12 columns each. All attachment rows resolve
+  `statName` to the table's `kills` string (`0x1822C42C`) and produce correct
+  descriptions (25/75/150/... kills with this weapon attachment while in ADS).
+- Pre-fix, the periodic probe reproduced the fault twice: read `0x2C` at
+  `BO1Zombies.exe+0x58D6FB` and `+0x58D7BB`, in
+  `CL_GetFrontEndMilestoneLocalizedDesc` at the
+  `LiveStats_GetChallengeInfo`/descriptor call, after ~4:57 of gameplay.
+- `LiveStats_GetChallengeCount` in Zombies is 0 for every type (no MP challenge
+  lists are built), which is exactly why the old code was fatal: types 2/3
+  skipped the bounds check and returned the uninitialized slot anyway.
+- Post-fix, a 400 s probe soak and a 430 s normal fight soak (no probe) ran past
+  the previous crash time with no access violation and no `bo1_milestone_badstat`.
+
+Remaining uncertainty: the original report attributed the fault to
+`CL_GetMilestoneLocalizedDesc` -> `PrepareAttachmentDescription` at line 1114.
+The reproduced signature is the front-end caller, and the fix is in the
+challenge lookup it depends on. A separate corruption of an attachment
+`challenge->name` cannot be ruled out, but the exhaustive attachment probe found
+none. The original in-game path is also exercised only when the server emits a
+`[` milestone command, which the current harness does not generate.
 
 ## Runtime test results
 

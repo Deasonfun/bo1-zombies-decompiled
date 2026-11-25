@@ -115,6 +115,11 @@ void __cdecl CL_GetFrontEndMilestoneLocalizedName(
     }
     if ( outputString && LiveStats_GetChallengeInfo(&challenge, index, milestoneType) )
     {
+        Com_Printf(24, "bo1_fe_desc: idx=%u type=%d ctype=%p chal=%p\n",
+                   index, milestoneType, challengeType, challenge);
+        if ( (unsigned int)challenge >= 0x1000 )
+            Com_Printf(24, "bo1_fe_chal: name=%p type=%d index=%d\n",
+                       challenge->name, challenge->type, challenge->index);
         if ( challengeType && *challengeType && !I_stricmp(challengeType, "lifetime_") )
             Com_sprintf(statName, 0x100u, "%s%s", "lifetime_", challenge->name);
         else
@@ -858,6 +863,11 @@ void __cdecl CL_GetFrontEndMilestoneLocalizedDesc(
     }
     if ( outputString && LiveStats_GetChallengeInfo(&challenge, index, milestoneType) )
     {
+        Com_Printf(24, "bo1_fe_desc: idx=%u type=%d ctype=%p chal=%p\n",
+                   index, milestoneType, challengeType, challenge);
+        if ( (unsigned int)challenge >= 0x1000 )
+            Com_Printf(24, "bo1_fe_chal: name=%p type=%d index=%d\n",
+                       challenge->name, challenge->type, challenge->index);
         if ( challengeType && *challengeType && !I_stricmp(challengeType, "lifetime_") )
             Com_sprintf(statName, 0x100u, "%s%s", "lifetime_", challenge->name);
         else
@@ -1734,6 +1744,59 @@ void __cdecl CL_GetMilestoneMaterial(char *materialName, int stringLength, const
                     imageName = StringTable_GetColumnValueForRow(statsTable, row, 6);
                     if ( imageName )
                         Com_sprintf(materialName, stringLength, "%s", imageName);
+                }
+            }
+        }
+    }
+}
+
+void __cdecl CL_MilestoneProbeAll(void)
+{
+    for ( int tier = 1; tier <= 4; ++tier )
+    {
+        char tableName[64];
+        Com_sprintf(tableName, sizeof(tableName), "mp/statsmilestones%i.csv", tier);
+        XAssetHeader header;
+        header.data = 0;
+        StringTable_GetAsset(tableName, &header);
+        const StringTable *table = header.stringTable;
+        Com_Printf(24, "bo1_milestone_probe: tier=%d table=%p\n", tier, table);
+        if ( !table )
+            continue;
+        Com_Printf(24, "bo1_milestone_probe: tier=%d rows=%d cols=%d values=%p cellIndex=%p\n",
+                   tier, table->rowCount, table->columnCount, table->values, table->cellIndex);
+        for ( int row = 0; row < table->rowCount; ++row )
+        {
+            const char *statType = StringTable_GetColumnValueForRow(table, row, MILESTONE_COLUMN_STATTYPE);
+            if ( !statType || strcmp(statType, "attachment") )
+                continue;
+            const char *indexName = StringTable_GetColumnValueForRow(table, row, MILESTONE_COLUMN_INDEX);
+            const char *statName = StringTable_GetColumnValueForRow(table, row, MILESTONE_COLUMN_STATNAME);
+            const char *target = StringTable_GetColumnValueForRow(table, row, MILESTONE_COLUMN_TARGETVALUE);
+            int targetValue = target ? atoi(target) : 0;
+            char desc[256];
+            memset(desc, 0, sizeof(desc));
+            Com_Printf(24, "bo1_milestone_probe: tier=%d row=%d idx=\"%s\" statName=%p \"%s\" target=%d\n",
+                       tier, row, indexName ? indexName : "", statName,
+                       (statName && (unsigned int)statName >= 0x1000) ? statName : "(bad)", targetValue);
+            CL_GetMilestoneLocalizedDesc(desc, 256, statName, MILESTONE_ATTACHMENTS, 1, tier, targetValue, 0);
+            Com_Printf(24, "bo1_milestone_probe: tier=%d row=%d desc=\"%s\"\n", tier, row, desc);
+        }
+    }
+    {
+        static int frontEndProbed = 0;
+        if ( !frontEndProbed )
+        {
+            frontEndProbed = 1;
+            for ( int type = 0; type < MILESTONE_COUNT; ++type )
+            {
+                unsigned int count = LiveStats_GetChallengeCount(type);
+                Com_Printf(24, "bo1_milestone_frontend: type=%d count=%u\n", type, count);
+                for ( unsigned int i = 0; i < count; ++i )
+                {
+                    char frontDesc[256];
+                    memset(frontDesc, 0, sizeof(frontDesc));
+                    CL_GetFrontEndMilestoneLocalizedDesc(frontDesc, 256, i, (statsMilestoneTypes_t)type, 0);
                 }
             }
         }

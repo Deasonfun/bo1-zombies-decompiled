@@ -5,6 +5,7 @@
 #include <cgame/cg_hudelem.h>
 #include "cg_local_mp.h"
 #include <client/cl_rank.h>
+#include <client/cl_milestone.h>
 #include "cg_ui_animate_mp.h"
 #include <cgame/cg_drawtools.h>
 #include "cg_main_mp.h"
@@ -485,6 +486,15 @@ void __cdecl CG_Draw2DInternal(int localClientNum)
                         Menu_PaintAll(localClientNum, &cgDC[localClientNum]);
                     }
                     CG_Draw2dHudElems(localClientNum, 1);
+                    {
+                        static int nextMilestoneProbeTime = 0;
+                        cg_s *probeGlob = CG_GetLocalClientGlobals(localClientNum);
+                        if ( Dvar_GetBool("bo1_milestone_probe") && probeGlob->time >= nextMilestoneProbeTime )
+                        {
+                            nextMilestoneProbeTime = probeGlob->time + 10000;
+                            CL_MilestoneProbeAll();
+                        }
+                    }
                 }
                 CG_DrawGenericOverlay(1, localClientNum);
                 if ( zombiemode && zombiemode->current.enabled )

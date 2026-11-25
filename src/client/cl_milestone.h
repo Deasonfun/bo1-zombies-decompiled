@@ -177,4 +177,5 @@ void __cdecl CL_GetMilestoneBackingMaterial(
                 const char *perkName);
 void __cdecl CL_GetMilestoneMaterial(char *materialName, int stringLength, const char *statName, const char *perkName);
 statsMilestoneTypes_t __cdecl getMilestoneType(const char *statsType);
+void __cdecl CL_MilestoneProbeAll(void);
 void __cdecl CL_MilestoneTier_DecToRoman(int milestoneTierId, char *milestoneTierRoman, int stringLength);
