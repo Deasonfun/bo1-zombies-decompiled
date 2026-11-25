@@ -72,36 +72,38 @@ user.email="hermes@local"`).
 
 ## 3. Next steps, in priority order
 
-### A. Promote the reverb fix to default audio (highest value, nearly done)
+### A. Promote the reverb fix to default audio — DONE
 
-Status: DSP works under `bo1_reverb_test 1`, but the default path is still the
-dry bypass (`SDXA2RadverbEffect::Process` early-return in
-`src/sound/snd_driver_xaudio2_dsp.cpp:375`).
+The real DSP is now the default path in `SDXA2RadverbEffect::Process`;
+`bo1_reverb_bypass 1` restores the dry path. `SND_RvFrame` keeps the
+`optimize("O0")` pin and a comment pointing at the isolated repro
+(`/home/k/bo1-linux/rvtest`; `-O0` passes, `-O1/-O2` fault at
+`fstps (%edi,%ecx,1)` one float past a 4×480 buffer).
 
-1. Run a long fight soak (≥ 600 s, `timeout 700`) with `bo1_reverb_test 1`
-   on the current binary to build confidence margin beyond the 410 s pass.
-2. Invert the switch: make the real DSP the default and keep
-   `bo1_reverb_test` (or rename to `bo1_reverb_bypass`) as an escape hatch to
-   the dry path. Keep the `-O0` pin on `SND_RvFrame` and add a comment
-   referencing the miscompile (isolated repro lives at
-   `/home/k/bo1-linux/rvtest`; `-O0` passes, `-O1/-O2` fault at
-   `fstps (%edi,%ecx,1)` one float past a 4×480 buffer).
-3. Verify default run (no test dvars): fight soak clean **and** audio actually
-   processed — check the run's own log
-   (`mingw-run/bo1_rv.log` gets `frame frameRate=…` lines when the DSP runs)
-   instead of assuming. If possible, capture WAV output (e.g. Wine's
-   `winewayland`/pulse monitor or an in-engine dump) to confirm wet signal,
-   not just absence of crashes.
-4. Commit + update `LINUX_PORT_STATUS.md`: reverb moves from "bypassed" to
-   "restored (function-pinned)".
+Verification: 673 s fight soak with `bo1_reverb_test 1` (pre-promotion binary),
+then 650 s default-audio fight soak with no dvars and no fault;
+`mingw-run/bo1_rv.log` recorded `frame frameRate=48000 ...`, proving the DSP
+processed. Two other default-audio runs hit the intermittent main-thread `0x2C`
+fault (section 7 / step B), not the audio thread. Committed in
+`linux-mingw: make the Radverb DSP the default audio path`.
 
-### B. Close out the milestone `0x2C` crash (verify, then decide)
+### B. Close out the milestone `0x2C` crash (open; new current-binary evidence)
 
-Status: mechanism demonstrated and fixed (types 2/3 fell through
-`LiveStats_GetChallengeInfo` returning success with an unwritten
-`challengeInfo_t*`; plus type 1/7 sort-bound clamp). Post-fix soaks are
-clean, but `longcap_soak.log` at 12:46 still faulted at read `0x2C`
-(EIP `0098D98B`) — confirm which binary that ran on before declaring victory:
+Status: the type 2/3 unwritten out-parameter and the type 1/7 sort-bound clamp
+are fixed, but the current binary still faulted twice in default-audio soaks:
+`+0x58DB9B` in `CL_GetInGameMilestoneLocalizedDesc`, `eax=0x10794740`,
+`esi=0x0000000C`, `bad=0x2C`, main thread id 2780 (audio Process thread was
+2940). File traces at `CL_GetMilestoneData`,
+`CL_GetInGameMilestoneLocalizedDesc` and `CG_DisplayMilestoneComplete`
+(`bo1_mile_trace.log`) stayed empty, so the in-game entry point was not reached
+and the EIP is still unreliable. The fault is not the Radverb thread.
+
+Next: use the file trace on a fresh crashing run to find what is live at the
+fault (or add a vectored handler that dumps the stack and module map for the
+main thread), and treat the `0x2C` value as `challenge`/object + 0x20 until an
+instruction boundary is confirmed. Do NOT add defensive null checks.
+
+<details><summary>Original B notes</summary>
 
 1. `md5sum` the exe referenced by each faulting log's build log
    (`layout_build.log`, `nullbuf_build.log` timelines) or simply re-run the
@@ -117,6 +119,8 @@ clean, but `longcap_soak.log` at 12:46 still faulted at read `0x2C`
    doesn't exist in the SP executable — `MULTIPLAYER` opens `main_main_sp`)
    and stop carrying it as a blocker. Do NOT add defensive null checks to
    "make it go away".
+
+</details>
 
 ### C. Round-number visual verification (last missing HUD item)
 

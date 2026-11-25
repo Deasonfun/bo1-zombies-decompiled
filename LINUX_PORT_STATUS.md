@@ -55,11 +55,10 @@ The original broad-phase-info fix was therefore necessary but not sufficient.
 
 1. **HUD visual verification:** Quick Revive perk icon confirmed rendering; round transition confirmed by script audio events but a clean before/after round-numeral capture is still outstanding.
 2. **Intermittent `cl_milestone.cpp` access violation.** Mechanism confirmed: `0x58D8CB` loads `challenge->name` from a `challenge` value of `0x0C`; the pre-fix lookup returned success for types 2/3 without writing the out-parameter. Entry zeroing and type routing are in place; the list audit is clean, type 1/7 sort bounds are clamped, and the MP-only menu trigger is unreachable in this SP executable. See section 7.
-3. Radverb/XAudio2 reverb processing remains bypassed by default
-   (`SDXA2RadverbEffect::Process` early-return) and dry audio is unchanged.
-   The exact DSP fault is now identified and fixed under test: see section 8.
-   `bo1_reverb_test 1` runs the real DSP; keep it off until extended gameplay
-   verification is complete.
+3. Radverb reverb is restored on the default path (function-pinned): the real
+   DSP runs by default and `bo1_reverb_bypass 1` restores the old dry path.
+   See section 8. The long-run main-thread `0x2C` fault is a separate open item
+   (section 7), not the audio thread.
 4. The GSC `poweron` mod is still unverified in-game.
 5. DirectInput console text injection via `xdotool type` remains unreliable.
 
@@ -212,6 +211,15 @@ Compile-time checks now assert `sizeof(challengeInfo_t) == 0x24` and
 `offsetof(challengeInfo_t, name) == 0x20`; both pass, ruling out a structure
 layout/qsort-stride mismatch.
 
+Two long default-audio soaks on the current binary faulted again on the main
+thread at `BO1Zombies.exe+0x58DB9B`, which resolves to
+`CL_GetInGameMilestoneLocalizedDesc`; registers were `eax=0x10794740`,
+`esi=0x0000000C`, `bad=0x2C`. The thread id (`2780`) differs from the Radverb
+Process thread (`2940`), and `bo1_mile_trace.log` (file-based logs at
+`CL_GetMilestoneData`, `CL_GetInGameMilestoneLocalizedDesc` and
+`CG_DisplayMilestoneComplete`) stayed empty — the in-game milestone entry point
+is not being reached before the fault, so the reported EIP remains unreliable.
+
 List audit (capacities from `live_stats.cpp`):
 
 - `s_sortedGlobalChallengeList[50]` — 11 entries built by the lifetime probe;
@@ -309,7 +317,7 @@ challenge lookup it depends on. A separate corruption of an attachment
 none. The original in-game path is also exercised only when the server emits a
 `[` milestone command, which the current harness does not generate.
 
-### 8. Radverb DSP (fault identified, fix under test)
+### 8. Radverb DSP (restored on the default path, function-pinned)
 
 Exact fault, reproduced in an isolated harness at
 `/home/k/bo1-linux/rvtest` (links the real `snd_radverb.cpp`, stubs only
@@ -333,10 +341,14 @@ So GCC at `-O1`+ miscompiles the decompiled pointer-difference arithmetic in
 test pins only that function to `-O0` with
 `__attribute__((optimize("O0")))`, leaving the rest of the engine at `-O2`.
 
-Runtime: isolated harness at `-O2` completes 2000 blocks; an in-game passive
-run ran 150 s and a fight soak ran 410 s with `bo1_reverb_test 1`, both with no
-access violation. `bo1_reverb_test` remains off by default, the dry-audio
-bypass is still in place, and no default behavior changed.
+Runtime: isolated harness at `-O2` completes 2000 blocks. With the test switch,
+a passive run ran 150 s and a fight soak ran 673 s; after promotion, a
+default-audio fight soak ran 650 s with no access violation and
+`mingw-run/bo1_rv.log` recorded `frame frameRate=48000 ...`, proving the DSP
+processed. `bo1_reverb_bypass 1` restores the dry path. Two intermittent
+main-thread `0x2C` faults occurred in default-audio runs at ~300 s and ~580 s;
+their thread ids differ from the audio Process thread and they are tracked as
+the section 7 milestone/UI issue, not as a DSP fault.
 
 ## Runtime test results
 
