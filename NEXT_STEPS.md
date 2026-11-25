@@ -87,6 +87,27 @@ processed. Two other default-audio runs hit the intermittent main-thread `0x2C`
 fault (section 7 / step B), not the audio thread. Committed in
 `linux-mingw: make the Radverb DSP the default audio path`.
 
+**Audio is now audible and user-verified (2026-11-25, commits `7fc46a5`,
+`cc7df89`, `1092df3`).** Three stacked defects were keeping the mix silent or
+over-reverbed:
+
+1. Master bus params never reached the XAPO (`eqG` stayed 0, so
+   `SND_DspScaleCache` zeroed every sample). Defaults are unity now and
+   `SD_SetMasterParams` copies into `g_sd.masterDsp.params` directly
+   (runtime: `eqG=1.0126`, nonzero in/out peaks).
+2. Radverb copy-back overran 4×: `frameCount * 4 * channelCount` copied 7680
+   floats from a 1920-float scratch buffer per block; now
+   `frameCount * 4 * sizeof(float)`.
+3. Kino's reverb asset is maxed (dry=0, early/late/return 1.0); new
+   `bo1_reverb_wet` scales the wet return, tuned 0.35 → 0.30 → 0.20 by
+   listening (user-approved balance).
+
+Isolation switches: `bo1_dsp_off`, `bo1_dsp_mask` (1=radverb, 2=world,
+4=master), `bo1_reverb_wet`, `bo1_reverb_bypass`.
+
+**A/B control — DONE, DSP exonerated empirically.** See step B for the full
+dry-path record (`3a4c497`).
+
 ### B. Close out the milestone `0x2C` crash (open; new current-binary evidence)
 
 Status: the type 2/3 unwritten out-parameter and the type 1/7 sort-bound clamp
@@ -98,10 +119,15 @@ are fixed, but the current binary still faulted twice in default-audio soaks:
 (`bo1_mile_trace.log`) stayed empty, so the in-game entry point was not reached
 and the EIP is still unreliable. The fault is not the Radverb thread.
 
-Next: use the file trace on a fresh crashing run to find what is live at the
-fault (or add a vectored handler that dumps the stack and module map for the
-main thread), and treat the `0x2C` value as `challenge`/object + 0x20 until an
-instruction boundary is confirmed. Do NOT add defensive null checks.
+Next: the A/B control is complete (dry-path record below) — the fault is
+audio-path-independent and purely the milestone/UI issue. On the next crash,
+capture the `BO1_HEADLESS CODE`/`RAWSTACK` pair and symbolize the instruction
+boundary **against the exact exe that crashed** (the EIP keeps moving across
+rebuilds: `+0x58D8CB` → `+0x58DB9B` → `+0x58DD2B`). Treat the `0x2C`/`0x22`
+values as `challenge`/object + offset until an instruction boundary is
+confirmed. If CODE/RAWSTACK still under-determines the site, add a vectored
+handler that dumps the full stack and module map for the main thread. Do NOT
+add defensive null checks.
 
 Dry-path A/B result: `dry_bypass_soak.log` (650 s) and `dry_bypass_soak2.log`
 (650 s) were clean, but `dry_bypass_soak3.log` faulted at ~5 min with the same
@@ -220,10 +246,14 @@ Queue status: A, C, D, F, G closed; E no-action (cache warm); **B is the only
 open blocker** and gates everything below, because a crash that fires 300–580 s
 into a soak will also fire in a real play session.
 
-1. B — dry-path A/B soaks (≥ 2 × 600 s with `bo1_reverb_bypass 1`), then a
-   vectored-exception/stack-dump handler on a fresh crash. No null checks.
-2. Phase 2 item 1 (human playability) — can start in parallel once B has its
-   A/B data, since it is mostly scripting and manual observation.
+1. B — milestone `0x2C`: A/B done (DSP exonerated); next crash needs the
+   CODE/RAWSTACK pair symbolized against the exact crashing exe. Also track
+   the intermittent XAnim `LOOP_SYNC` assert (`bo1_xanim.log`); do not
+   suppress it. No null checks.
+2. Phase 2 item 1 (human playability) — audio is audible and user-verified,
+   so a real play session is now meaningful; can start in parallel with B
+   since it is mostly scripting and manual observation (and a 30+ min human
+   session is itself the best B repro attempt).
 3. Phase 2 items 2–3 (bootstrap, regression soak).
 4. Phase 2 item 4 (upstreaming) and 5 (mods), then stretch goals.
 
