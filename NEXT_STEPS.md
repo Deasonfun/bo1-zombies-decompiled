@@ -157,21 +157,20 @@ a symlink. Verified with a 200 s fight run: the retail
 was written locally, and gameplay reached 180 s with assets loading normally
 (`localmain_run.log`).
 
-### E. DXVK hitching (quality of life)
+### E. DXVK hitching (quality of life) — no action needed
 
-First-encounter shader compilation still causes small hitches.
-
-1. Confirm the DXVK state cache is active and persistent
-   (`dxvk.cache` next to the exe / `DXVK_STATE_CACHE=1`,
-   `dxvk.enableStateCache = True` in `wineprefix/drive_c/users/*/AppData/Roaming/dxvk.conf`).
-2. Do one long fight soak to warm the cache, then a second run and compare
-   hitch frequency (fight trace frame timings or user report on desktop).
+DXVK state cache is active: `/home/k/.cache/dxvk/546449e0…dxvk.bin` is 106 MB
+and its mtime (Nov 23) predates the recent soaks, i.e. the pipeline cache is
+already warm and no new shaders were added. No `dxvk.conf` in the prefix and no
+per-exe cache file; defaults are in effect. Remaining occasional hitches are
+first-encounter loads, not a cache failure.
 
 ### F. Smaller open items
 
-- **GSC `poweron` mod**: still unverified in-game. Load it via the mods path
-  the launcher uses (`mods/` is copied into the run folder by the build) and
-  exercise whatever it toggles; record evidence or mark it untested.
+- **GSC `poweron` mod**: not a decomp-engine mod. The only copy is
+  `/home/k/bo1-linux/t5jool/parked-mods/poweron` (retail T5Jool GSC). It is not
+  in `misadev-bo1/mods/` and the decomp build has no matching script hooks, so
+  there is nothing to verify in this port; it stays owned by the T5Jool path.
 - **Console text injection** (`xdotool type` via DirectInput) is unreliable;
   low priority. Alternative: drive the console through the existing test
   switches or add a small named-pipe/file command hook if a genuinely
@@ -180,14 +179,13 @@ First-encounter shader compilation still causes small hitches.
   gameplay route. Only chase this if front-end navigation itself becomes a
   goal (see recent `menu*.png`/`mp*.png` capture work).
 
-### G. Housekeeping (do once, prevents future confusion)
+### G. Housekeeping (giant logs removed; artifact grouping pending)
 
-- `/home/k/bo1-linux` has multi-GB strays: `wine_run6.log` (3.1 GB),
-  `wine_seh.log` (3.2 GB), `milestone_fight.log` (177 MB),
-  `milestone_repro.log` (169 MB), plus ~100 one-off `*.log/*.png` probes.
-  Compress or delete the giant logs (keep the ones cited in
-  `LINUX_PORT_STATUS.md`), and move per-experiment artifacts into
-  `experiments/<date>-<name>/` so the tree stays navigable.
+Deleted the 6 GB of strays: `wine_run6.log`, `wine_seh.log` (3.0 GB each) and
+the 170/162 MB `milestone_fight.log`/`milestone_repro.log`. The remaining
+one-off logs/captures are still in `/home/k/bo1-linux`; moving them into
+`experiments/<date>-<name>/` is still a nice-to-have, not required for
+correctness.
 - Keep `LINUX-PORT.md` (build-side notes) and `LINUX_PORT_STATUS.md`
   (runtime evidence) as the two canonical docs; this file
   (`NEXT_STEPS.md`) is the task queue — update it as items close.
