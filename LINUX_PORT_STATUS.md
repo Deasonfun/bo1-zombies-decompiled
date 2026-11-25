@@ -378,8 +378,9 @@ mix silent or reverberant:
    of a 1920-float scratch buffer, a 4× in-place overrun on every Process call.
    Corrected to `frameCount * 4 * sizeof(float)`.
 3. Kino's Radverb asset is maxed (`dry=0 early=late=return=1.0`), which sounded
-   like a small tiled room. `bo1_reverb_wet` (float, default 0.35) scales the
-   wet return; user confirmed the 35% balance is "close to right".
+   like a small tiled room. `bo1_reverb_wet` (float, default 0.30) scales the
+   wet return; user found 35% close and asked for a small further reduction, so
+   the default is 30%.
 
 Isolation evidence: `bo1_dsp_off 1` (no bus effects) played clean; with
 `bo1_dsp_mask` 1/2/4 the Radverb-only and master-only buses were tested

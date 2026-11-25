@@ -227,7 +227,7 @@ void __cdecl SND_InitDvar()
                        "attach no bus DSP (isolate the XAPO layout from the mix)");
     _Dvar_RegisterInt("bo1_dsp_mask", 7, 0, 7, 0,
                       "bitmask of bus DSPs to attach: 1=radverb 2=world 4=master");
-    _Dvar_RegisterFloat("bo1_reverb_wet", 0.35f, 0.0f, 1.0f, 0,
+    _Dvar_RegisterFloat("bo1_reverb_wet", 0.30f, 0.0f, 1.0f, 0,
                         "Radverb wet return scale");
     snd_occlusion_attenuation = _Dvar_RegisterFloat(
                                                                 "snd_occlusion_attenuation",
