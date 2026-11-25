@@ -79,6 +79,9 @@ const char *__cdecl CL_GetMilestoneData(const char *indexName, milestoneTableCol
     if ( !indexName )
         return 0;
     milestoneTableRow = CL_GetMilestoneRowNum((XAssetHeader *)&milestoneTable, 0, indexName, -1, 0, -1, 0);
+    if ( column == MILESTONE_COLUMN_STATNAME )
+        Com_Printf(24, "bo1_milestone_data: idx=\"%s\" row=%d col=%d table=%p\n",
+                   indexName, milestoneTableRow, (int)column, milestoneTable);
     if ( milestoneTable )
     {
         if ( milestoneTableRow != -1 )

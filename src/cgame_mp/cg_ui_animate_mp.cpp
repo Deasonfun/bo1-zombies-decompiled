@@ -438,6 +438,8 @@ void __cdecl CG_DisplayMilestoneComplete(int localClientNum)
                                                                             milestoneTier,
                                                                             weaponType);
                                         v4 = atoi(targetValue);
+                                        Com_Printf(24, "bo1_milestone_callsite: statName=%p idx=\"%s\" type=%d statIndex=%d tier=%d\n",
+                                                   statName, milestoneIndex, milestoneType, statIndex, milestoneTier);
                                         descLocalized = CL_GetInGameMilestoneLocalizedDesc(
                                                                             localClientNum,
                                                                             milestoneLocalizedDesc,
@@ -696,6 +698,8 @@ void __cdecl CG_SetupMilestoneEndGame(int localClientNum)
                                                                     milestoneTier,
                                                                     weaponType);
                                 v4 = atoi(targetValue);
+                                Com_Printf(24, "bo1_milestone_callsite_endgame: statName=%p idx=\"%s\" type=%d statIndex=%d tier=%d\n",
+                                           statName, milestoneIndex, milestoneType, statIndex, milestoneTier);
                                 descLocalized = CL_GetInGameMilestoneLocalizedDesc(
                                                                     localClientNum,
                                                                     milestoneLocalizedDesc,

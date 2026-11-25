@@ -171,6 +171,14 @@ Root cause is not yet established. Candidates under review: uninitialized
 value from `CL_GetMilestoneData`, or ABI drift in `XAssetHeader`/`StringTable`
 handling. No null check or exception suppression has been added.
 
+Provenance logging is now in place at three layers: `CL_GetMilestoneData`
+(`bo1_milestone_data`), both cgame call sites (`bo1_milestone_callsite` /
+`bo1_milestone_callsite_endgame`), and the descriptor entry
+(`bo1_milestone_desc` / `bo1_milestone_badstat`). None of these have fired
+across three passive soaks and two fight soaks, so no milestone popup has been
+observed on the current harness at all — the original fault's trigger has not
+been reproduced.
+
 ## Runtime test results
 
 - `physdiag_run.log` / captured `console_mp.log`: two verified deaths and two
