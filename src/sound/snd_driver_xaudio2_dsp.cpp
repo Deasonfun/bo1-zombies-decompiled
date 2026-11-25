@@ -164,6 +164,22 @@ void __stdcall SDXA2Effect::Process(
     input = (float *)pInputProcessParameters->pBuffer;
     output = (float *)pOutputProcessParameters->pBuffer;
 
+    if ( !input || !output )
+    {
+        static int nullLogged = 0;
+        if ( !nullLogged )
+        {
+            nullLogged = 1;
+            Com_Printf(24, "bo1_reverb: null buffer input=%p output=%p flags=%u/%u frames=%u channels=%u\n",
+                       input, output,
+                       (unsigned)pInputProcessParameters->BufferFlags,
+                       (unsigned)pOutputProcessParameters->BufferFlags,
+                       this->frameCount, this->channelCount);
+        }
+        pOutputProcessParameters->BufferFlags = XAPO_BUFFER_SILENT;
+        return;
+    }
+
     iassert(frameCount == 480);
 
     SND_DspUninterleave(this->channelCount, this->frameCount, input, this->interleave);

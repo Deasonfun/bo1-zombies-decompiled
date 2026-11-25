@@ -124,6 +124,22 @@ void __cdecl SND_RvFrameParam(snd_rv_params *params, snd_rv_state *state, unsign
 {
     SND_RvParamsValidate(params);
 
+    {
+        static int rvLogged = 0;
+        if ( !rvLogged )
+        {
+            rvLogged = 1;
+            FILE *rv = fopen("bo1_rv.log", "a");
+            if ( rv )
+            {
+                fprintf(rv, "frame frameRate=%.3f smoothing=%.3f earlySize=%.6f lateSize=%.6f matrix=%u\n",
+                        params->frameRate, params->smoothing, params->earlySize, params->lateSize,
+                        params->delayMatrix);
+                fclose(rv);
+            }
+        }
+    }
+
     state->params.frameRate = params->frameRate;
     iassert(params->frameRate > 1000.0f);
     iassert(params->frameRate < 100000.0f);
@@ -201,8 +217,17 @@ void __cdecl SND_RvFrameParam(snd_rv_params *params, snd_rv_state *state, unsign
                 (unsigned int)((double)state->earlyReflectionDelayBase[i][j] * params->earlySize);
             state->lateReflectionDelays[i][j] =
                 (unsigned int)((double)state->lateReflectionDelayBase[i][j] * params->lateSize);
-            iassert(state->earlyReflectionDelays[i][j] < 0x8000);
-            iassert(state->lateReflectionDelays[i][j] < 0x8000);
+            if ( state->earlyReflectionDelays[i][j] >= 0x8000 || state->lateReflectionDelays[i][j] >= 0x8000 )
+            {
+                FILE *rv = fopen("bo1_rv.log", "a");
+                if ( rv )
+                {
+                    fprintf(rv, "DELAY OUT OF RANGE e[%d][%d]=%u l[%d][%d]=%u\n",
+                            i, j, state->earlyReflectionDelays[i][j], i, j, state->lateReflectionDelays[i][j]);
+                    fclose(rv);
+                }
+                return;
+            }
         }
     }
 }

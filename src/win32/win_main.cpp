@@ -249,12 +249,22 @@ static LONG __stdcall Sys_HeadlessExceptionFilter(_EXCEPTION_POINTERS *info)
         moduleName = slash ? slash + 1 : modulePath;
     }
     Sys_HeadlessEmergencyLog(
-        "BO1_HEADLESS CRASH: exception 0x%08X at 0x%08X (%s+0x%X), thread %u\n",
+        "BO1_HEADLESS CRASH: exception 0x%08X at 0x%08X (%s+0x%X), thread %u "
+        "esp=%08X ebp=%08X eax=%08X ebx=%08X ecx=%08X edx=%08X esi=%08X edi=%08X bad=%08X\n",
         (unsigned int)rec->ExceptionCode,
         (unsigned int)rec->ExceptionAddress,
         moduleName,
         (unsigned int)rec->ExceptionAddress - (unsigned int)module,
-        (unsigned int)GetCurrentThreadId());
+        (unsigned int)GetCurrentThreadId(),
+        (unsigned int)info->ContextRecord->Esp,
+        (unsigned int)info->ContextRecord->Ebp,
+        (unsigned int)info->ContextRecord->Eax,
+        (unsigned int)info->ContextRecord->Ebx,
+        (unsigned int)info->ContextRecord->Ecx,
+        (unsigned int)info->ContextRecord->Edx,
+        (unsigned int)info->ContextRecord->Esi,
+        (unsigned int)info->ContextRecord->Edi,
+        rec->NumberParameters > 1 ? (unsigned int)rec->ExceptionInformation[1] : 0u);
     // the return addresses on the faulting stack that point into this module, innermost first (a stack scan, so
     // stale words can appear): feed the offsets to llvm-symbolizer for a call stack
     if (module && module == GetModuleHandleA(NULL))

@@ -99,7 +99,7 @@ void __cdecl CL_GetFrontEndMilestoneLocalizedName(
 {
     const char *String; // eax
     char statName[260]; // [esp+0h] [ebp-110h] BYREF
-    challengeInfo_t *challenge; // [esp+108h] [ebp-8h] BYREF
+    challengeInfo_t *challenge = 0; // [esp+108h] [ebp-8h] BYREF
     const char *localizedString; // [esp+10Ch] [ebp-4h]
 
     localizedString = 0;
@@ -857,7 +857,7 @@ void __cdecl CL_GetFrontEndMilestoneLocalizedDesc(
     char *itemNamea; // [esp+0h] [ebp-10Ch]
     char *itemNameb; // [esp+0h] [ebp-10Ch]
     char statName[256]; // [esp+4h] [ebp-108h] BYREF
-    challengeInfo_t *challenge; // [esp+108h] [ebp-4h] BYREF
+    challengeInfo_t *challenge = 0; // [esp+108h] [ebp-4h] BYREF
 
     itemName = 0;
     if ( !outputString
@@ -1806,6 +1806,7 @@ void __cdecl CL_MilestoneProbeAll(void)
         if ( !frontEndProbed )
         {
             frontEndProbed = 1;
+            LiveStats_BuildGlobalChallengesList(0, "LIFETIME_", (challengeSortOrder_e)0);
             for ( int type = 0; type < MILESTONE_COUNT; ++type )
             {
                 unsigned int count = LiveStats_GetChallengeCount(type);

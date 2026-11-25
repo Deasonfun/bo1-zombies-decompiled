@@ -1213,6 +1213,8 @@ bool __cdecl StringBeginsWith(const char *prefix, const char *name)
 
 bool __cdecl LiveStats_GetChallengeInfo(challengeInfo_t **challenge, unsigned int challengeNum, int type)
 {
+    if ( challenge )
+        *challenge = 0;
     {
         FILE *dbg = fopen("bo1_fe_lookup.log", "a");
         if ( dbg )

@@ -53,14 +53,17 @@ The original broad-phase-info fix was therefore necessary but not sufficient.
 
 ## Outstanding bugs
 
-1. **HUD verification is data-level complete, visual confirmation pending for perks/rounds.** Live-fire state (clip, reserve, score) is verified on the server and the HUD glyphs render and change; perk icons and round transitions have not been exercised yet.
+1. **HUD visual verification:** Quick Revive perk icon confirmed rendering; round transition confirmed by script audio events but a clean before/after round-numeral capture is still outstanding.
 2. **Intermittent `cl_milestone.cpp` access violation.** Partially fixed: `LiveStats_GetChallengeInfo` omitted MAP/GAMEMODE types (uninitialized output pointer), but the `0x2C` fault still reproduces at `CL_GetFrontEndMilestoneLocalizedDesc`/`challenge->name`; see section 7.
 3. Radverb/XAudio2 reverb processing remains bypassed
    (`SDXA2RadverbEffect::Process` early-return). Dry audio is unaffected.
-   `bo1_reverb_test 1` runs the real DSP path and faults on the first Process
-   (`channelCount=4`, `frameCount=480`) with a read at `0x20`, confirming the
-   bypass is currently required; the corruption site inside `SND_RvFrame` is
-   not yet isolated.
+   `bo1_reverb_test 1` runs the real DSP: parameters are valid
+   (`frameRate=48000`, `smoothing=0.5`, `earlySize=lateSize=1.0`, matrix 0),
+   the first Process gets `channelCount=4`/`frameCount=480`, and a null/silent
+   buffer guard is now in place, yet the process still faults with
+   `eax=0x20`, `bad=0x20` and a second fault at `bad=0x0A1D3000`. The faulting
+   instruction address is unreliable (it lands mid-instruction), so the exact
+   corrupting write is not yet isolated. Bypass must stay the default.
 4. The GSC `poweron` mod is still unverified in-game.
 5. DirectInput console text injection via `xdotool type` remains unreliable.
 
@@ -181,6 +184,21 @@ before the dereference rather than a clean bad-string read.
 
 The `LiveStats_GetChallengeInfo` gap for types 2/3 was real and is fixed, but it
 is not sufficient. Treat the milestone crash as open.
+
+Deterministic front-end sweep (`bo1_milestone_probe`): the probe now calls
+`LiveStats_BuildGlobalChallengesList(0, "LIFETIME_", 0)` and then invokes
+`CL_GetFrontEndMilestoneLocalizedDesc` for every type/index. That builds 11
+lifetime global challenges; types 0, 2 and 3 all resolve to that list, every
+entry has a valid name pointer (for example `0x1822c42c`), and the whole sweep
+completes without a fault. The failing entry therefore comes from a different
+list state, not from a fully built lifetime list.
+
+`challenge` is now initialized to null in both front-end callers, and
+`LiveStats_GetChallengeInfo` zeroes `*challenge` on entry before any branch.
+That is out-parameter correctness, not a substitute for the missing repro.
+Note that the observed fault address `0x2C` equals `offsetof(challengeInfo_t,
+name)` (`0x20`) plus a `challenge` value of `0x0C`, so the bad value may be the
+structure pointer rather than the name string.
 
 The intermittent read at `0x2C` was reproduced deterministically and traced to
 an **uninitialized output pointer**, not to milestone string-table data.
