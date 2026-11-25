@@ -352,6 +352,12 @@ the section 7 milestone/UI issue, not as a DSP fault.
 
 ## Runtime test results
 
+- `localmain_run.log`: `mingw-run/main` is a real 7.0 GB copy of retail
+  `main/`; the retail `console_mp.log` mtime/size stayed unchanged, the local
+  log was written, and a 200 s fight run reached 180 s with normal assets.
+- `reverb_600_soak.log` (673 s, test switch) and `miletrace_soak.log`
+  (650 s, default audio, no dvars): no faults; `bo1_rv.log` proves the DSP ran.
+
 - `physdiag_run.log` / captured `console_mp.log`: two verified deaths and two
   completed ragdoll cleanups, continued combat, no crash.
 - `bo1_watch1_*` death-pose captures were produced for the first watched kill.

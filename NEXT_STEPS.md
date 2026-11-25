@@ -14,7 +14,7 @@ user.email="hermes@local"`).
   (log names, timestamps, screenshots) after each verified step.
 - Do not weaken diagnostics: keep assertions, no speculative null checks, no
   exception suppression, no removing the crash filter. Test/diagnostic dvars
-  (`bo1_testclient*`, `bo1_milestone_probe`, `bo1_reverb_test`) are probes, not
+  (`bo1_testclient*`, `bo1_milestone_probe`, `bo1_reverb_bypass`) are probes, not
   fixes — don't leave behavior gated behind them permanently.
 - Game data comes only from the user's own Steam install
   (`~/.steam/debian-installation/steamapps/common/Call of Duty Black Ops/`),
@@ -27,7 +27,7 @@ user.email="hermes@local"`).
   objects; the `corrupt .drectve` link warning is normal). Deploy:
   `cp -f BO1Zombies.exe /home/k/bo1-linux/mingw-run/`.
   `build-mingw/BO1Zombies.exe` and `mingw-run/BO1Zombies.exe` currently match
-  (md5 `b6a1de29…`), HEAD = `c8d0723` (SND_RvFrame pinned to -O0).
+  (md5 `8e75dcef…`), HEAD = `be53d33` (Radverb default + milestone file traces).
 - Run headless (Xvfb `:99` is already used for tests):
 
   ```sh
@@ -138,15 +138,13 @@ numeral is still missing.
 3. Crop/zoom the round-tally region and confirm the numeral changes (e.g. 1 →
    2). Attach both frames to the status doc.
 
-### D. Stop writing into the retail install
+### D. Stop writing into the retail install — DONE
 
-`mingw-run/main` is a symlink to the Steam folder, so `console_mp.log` (and
-anything else the engine writes under `main/`) lands in the user's game
-directory. Replace with a real directory: copy the retail `main/` contents
-once (or symlink individual read-only files/subdirs and keep writable ones —
-`console_mp.log`, `players/` profile writes — as real files/dirs inside
-`mingw-run/`). Verify a full fight run afterwards (asset paths, profile
-writes, stats) and note it in the status doc.
+`mingw-run/main` is now a real 7.0 GB copy of the retail `main/` directory, not
+a symlink. Verified with a 200 s fight run: the retail
+`main/console_mp.log` mtime/size stayed unchanged, `mingw-run/main/console_mp.log`
+was written locally, and gameplay reached 180 s with assets loading normally
+(`localmain_run.log`).
 
 ### E. DXVK hitching (quality of life)
 
