@@ -2527,6 +2527,22 @@ void __cdecl LiveStats_CompareStatsVsStableBufferCmd()
 #endif
 }
 
+// The type 1/7 sorts historically used s_totalNumberOfUnlockedItems, which is
+// not reset by every list builder (the killstreak builder resets only
+// s_numSortedChallenges). A stale value larger than the initialized entry count
+// makes qsort move uninitialized entries, so clamp to the real count.
+static unsigned int LiveStats_SortableChallengeCount(const char *caller)
+{
+    unsigned int count = s_totalNumberOfUnlockedItems;
+    if ( count > s_numSortedChallenges )
+    {
+        Com_PrintError(16, "%s: unlocked count %u > initialized count %u; clamping sort bound\n",
+                       caller, count, s_numSortedChallenges);
+        count = s_numSortedChallenges;
+    }
+    return count;
+}
+
 void __cdecl LiveStats_SortPercentageCompleted(int type)
 {
     switch ( type )
@@ -2535,7 +2551,7 @@ void __cdecl LiveStats_SortPercentageCompleted(int type)
         case 7:
             qsort(
                 s_sortedChallengeList,
-                s_totalNumberOfUnlockedItems,
+                LiveStats_SortableChallengeCount("SortPercentageCompleted"),
                 0x24u,
                 (int (__cdecl *)(const void *, const void *))LiveStats_ChallengeComparePercentageCompleted);
             break;
@@ -2624,7 +2640,7 @@ void __cdecl LiveStats_SortNearestToCompletion(int type)
         case 7:
             qsort(
                 s_sortedChallengeList,
-                s_totalNumberOfUnlockedItems,
+                LiveStats_SortableChallengeCount("SortNearestToCompletion"),
                 0x24u,
                 (int (__cdecl *)(const void *, const void *))LiveStats_ChallengeCompareNumToTargetValue);
             break;
@@ -2686,7 +2702,7 @@ void __cdecl LiveStats_SortReward(int type)
         case 7:
             qsort(
                 s_sortedChallengeList,
-                s_totalNumberOfUnlockedItems,
+                LiveStats_SortableChallengeCount("SortReward"),
                 0x24u,
                 (int (__cdecl *)(const void *, const void *))LiveStats_ChallengeCompareReward);
             break;
@@ -2751,7 +2767,7 @@ void __cdecl LiveStats_SortDefault(int type)
         case 7:
             qsort(
                 s_sortedChallengeList,
-                s_totalNumberOfUnlockedItems,
+                LiveStats_SortableChallengeCount("SortDefault"),
                 0x24u,
                 (int (__cdecl *)(const void *, const void *))LiveStats_ChallengeCompareDefault);
             break;

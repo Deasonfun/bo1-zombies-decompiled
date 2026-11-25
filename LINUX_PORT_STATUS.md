@@ -220,9 +220,37 @@ Compile-time checks now assert `sizeof(challengeInfo_t) == 0x24` and
 `offsetof(challengeInfo_t, name) == 0x20`; both pass, ruling out a structure
 layout/qsort-stride mismatch.
 
-Still to test in Investigation D: weapon, attachment and killstreak list
-builds, and list rebuild/sort transitions. The lifetime sweep is clean and the
-type-3 sweep is the path that reproduces the pre-fix failure mechanism.
+List audit (capacities from `live_stats.cpp`):
+
+- `s_sortedGlobalChallengeList[50]` — 11 entries built by the lifetime probe;
+  count `s_numSortedGlobalChallenges`.
+- `s_sortedChallengeList[1000]` — 0 entries in this SP build; count
+  `s_numSortedChallenges`.
+- `s_sortedWeaponGroupList[16]` — 0 entries; count `s_numSortedWeaponGroup`.
+- `s_sortedAttachmentsList[24]` — 0 entries; count `s_numSortedAttachments`.
+
+Every builder resets its own count before filling and increments only after
+`LiveStats_AddChallengeForRow`/`AddGlobalChallenge` succeeds, so no lookup can
+expose an unfilled entry. The arrays are static and never reallocated; a
+returned entry pointer stays inside the allocation for the process lifetime.
+
+One real count bug was found: the four type 1/7 sorts used
+`s_totalNumberOfUnlockedItems`, which the killstreak builder does **not** reset
+(it only resets `s_numSortedChallenges`). A stale larger value would make
+`qsort` move uninitialized entries. All four sort paths now call
+`LiveStats_SortableChallengeCount`, which logs and clamps the bound to
+`s_numSortedChallenges`.
+
+Runtime: the probe sweeps all types, then runs all four sort comparators over
+the 11-entry global list and re-sweeps each time — `sorted pass=0..3 count=11`,
+154 lookup/descriptor records, no fault, no clamp message.
+
+The original MP menu trigger is not reachable in this binary: selecting
+MULTIPLAYER at the main menu enters `main_main_sp`; Combat Record/Barracks and
+its challenge expressions are MP-only, so the SP/Zombies executable never opens
+that screen. The demonstrated crash mechanism remains the unwritten
+out-parameter; with entry zeroing no branch can return success without writing
+a pointer.
 
 The intermittent read at `0x2C` was reproduced deterministically and traced to
 an **uninitialized output pointer**, not to milestone string-table data.

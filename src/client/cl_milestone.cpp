@@ -1818,6 +1818,26 @@ void __cdecl CL_MilestoneProbeAll(void)
                     CL_GetFrontEndMilestoneLocalizedDesc(frontDesc, 256, i, (statsMilestoneTypes_t)type, 0);
                 }
             }
+            // Rebuild/sort transition: sort the global list with each comparator and
+            // re-sweep it through the real descriptor.
+            for ( int sort = 0; sort < 4; ++sort )
+            {
+                switch ( sort )
+                {
+                    case 0: LiveStats_SortPercentageCompleted(0); break;
+                    case 1: LiveStats_SortNearestToCompletion(0); break;
+                    case 2: LiveStats_SortReward(0); break;
+                    default: LiveStats_SortDefault(0); break;
+                }
+                unsigned int count = LiveStats_GetChallengeCount(0);
+                Com_Printf(24, "bo1_milestone_frontend: sorted pass=%d count=%u\n", sort, count);
+                for ( unsigned int i = 0; i < count; ++i )
+                {
+                    char frontDesc[256];
+                    memset(frontDesc, 0, sizeof(frontDesc));
+                    CL_GetFrontEndMilestoneLocalizedDesc(frontDesc, 256, i, MILESTONE_GLOBAL, 0);
+                }
+            }
         }
     }
 }
