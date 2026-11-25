@@ -1,0 +1,188 @@
+# BO1 Zombies Linux Port — Next Steps (write-up for the agent)
+
+Date: 2026-11-25. Upstream: https://github.com/MisaDev4/bo1-zombies-decompiled
+Local working tree: `/home/k/bo1-linux/misadev-bo1`, branch `linux-mingw`
+(ahead of `main`; commit with `-c user.name="Hermes Agent" -c
+user.email="hermes@local"`).
+
+## 0. Ground rules (read first)
+
+- The deliverable is a **Windows PE built with mingw-w64 i686 on Linux**, run
+  under Wine + DXVK. Not a native port.
+- A milestone counts only after it has been **exercised in the Wine runtime**,
+  not merely compiled. Update `misadev-bo1/LINUX_PORT_STATUS.md` with evidence
+  (log names, timestamps, screenshots) after each verified step.
+- Do not weaken diagnostics: keep assertions, no speculative null checks, no
+  exception suppression, no removing the crash filter. Test/diagnostic dvars
+  (`bo1_testclient*`, `bo1_milestone_probe`, `bo1_reverb_test`) are probes, not
+  fixes — don't leave behavior gated behind them permanently.
+- Game data comes only from the user's own Steam install
+  (`~/.steam/debian-installation/steamapps/common/Call of Duty Black Ops/`),
+  already symlinked into `mingw-run/`.
+
+## 1. Environment recap
+
+- Build: `export BO1_HEADER_SHIMS=/home/k/bo1-linux/mingw-compat/include`,
+  then `cd /home/k/bo1-linux/build-mingw && ninja` (clean = 1,253/1,253
+  objects; the `corrupt .drectve` link warning is normal). Deploy:
+  `cp -f BO1Zombies.exe /home/k/bo1-linux/mingw-run/`.
+  `build-mingw/BO1Zombies.exe` and `mingw-run/BO1Zombies.exe` currently match
+  (md5 `b6a1de29…`), HEAD = `c8d0723` (SND_RvFrame pinned to -O0).
+- Run headless (Xvfb `:99` is already used for tests):
+
+  ```sh
+  cd /home/k/bo1-linux/mingw-run && DISPLAY=:99 \
+  WINEPREFIX=/home/k/bo1-linux/wineprefix WINEDEBUG=-all \
+  WINEDLLOVERRIDES="d3d9=n;dxgi=n" timeout 400 wine BO1Zombies.exe \
+    +set bo1_zombies 1 +set logfile 2 +set net_ip 127.0.0.1 \
+    +set r_fullscreen 0 +set r_borderless 1 +set vid_xpos 0 +set vid_ypos 0 \
+    +set bo1_testclient_realwindow 1 +set bo1_testclient 1 \
+    +set bo1_testclient_fight 1 +set bo1_testclient_god 1 \
+    +set bo1_testclient_goto -99.3,-1256,83.8 \
+    +set bo1_testclient_look -99.3,-1256,0 +devmap zombie_theater
+  ```
+
+  `+set bo1_zombies 1` is required (not `zombiemode`). Screenshots:
+  `xwd -root -silent` + `ffmpeg -y -i`. Never pop a window on the user's
+  desktop (`DISPLAY=:0`) without being asked.
+- Crash diagnostics: the headless crash filter logs exception/module
+  offset/registers. Symbolize RVAs with
+  `i686-w64-mingw32-addr2line -e build-mingw/BO1Zombies.exe -f -C 0x<rva>`.
+  RVAs are valid only for the exact binary that crashed — **copy the exe aside
+  before rebuilding** or re-symbolize against a saved build.
+
+## 2. Current verified state (do not regress)
+
+- Boots, main/options menus, Zombies (`devmap zombie_theater`), full fight
+  loop: walking, firing, kills, score, respawns, ragdoll cleanup across
+  repeated deaths.
+- HUD: points, clip/reserve/reload, score, crosshair, weapon switch, Quick
+  Revive perk icon (script-created, renders through the normal pipeline).
+- DXVK (Proton 10 i386 `d3d9`/`dxgi` in the prefix's syswow64, originals in
+  `wineprefix/dxvk-backup/`); mouse capture/warp fix in place.
+- Radverb DSP fault root-caused (GCC -O1+ miscompile of `SND_RvFrame` pointer
+  arithmetic → OOB store) and fixed by `__attribute__((optimize("O0")))` on
+  that one function. `bo1_reverb_test 1` passed 150 s passive + 410 s fight
+  (runs `reverb_pinned_run.log`, `reverb_fight_soak.log` — clean).
+- Latest soaks on the current binary (`sortpass_run.log` 13:12,
+  `reverb_pinned_run.log` 13:18, `reverb_fight_soak.log` 13:21, all Nov 25)
+  show **no page faults**. Older faults in `longcap_soak.log` (12:46,
+  read `0x2C`) and `reverb_nohud_run.log` (12:56) predate the current
+  binary — see step B for the caveat.
+
+## 3. Next steps, in priority order
+
+### A. Promote the reverb fix to default audio (highest value, nearly done)
+
+Status: DSP works under `bo1_reverb_test 1`, but the default path is still the
+dry bypass (`SDXA2RadverbEffect::Process` early-return in
+`src/sound/snd_driver_xaudio2_dsp.cpp:375`).
+
+1. Run a long fight soak (≥ 600 s, `timeout 700`) with `bo1_reverb_test 1`
+   on the current binary to build confidence margin beyond the 410 s pass.
+2. Invert the switch: make the real DSP the default and keep
+   `bo1_reverb_test` (or rename to `bo1_reverb_bypass`) as an escape hatch to
+   the dry path. Keep the `-O0` pin on `SND_RvFrame` and add a comment
+   referencing the miscompile (isolated repro lives at
+   `/home/k/bo1-linux/rvtest`; `-O0` passes, `-O1/-O2` fault at
+   `fstps (%edi,%ecx,1)` one float past a 4×480 buffer).
+3. Verify default run (no test dvars): fight soak clean **and** audio actually
+   processed — check the run's own log
+   (`mingw-run/bo1_rv.log` gets `frame frameRate=…` lines when the DSP runs)
+   instead of assuming. If possible, capture WAV output (e.g. Wine's
+   `winewayland`/pulse monitor or an in-engine dump) to confirm wet signal,
+   not just absence of crashes.
+4. Commit + update `LINUX_PORT_STATUS.md`: reverb moves from "bypassed" to
+   "restored (function-pinned)".
+
+### B. Close out the milestone `0x2C` crash (verify, then decide)
+
+Status: mechanism demonstrated and fixed (types 2/3 fell through
+`LiveStats_GetChallengeInfo` returning success with an unwritten
+`challengeInfo_t*`; plus type 1/7 sort-bound clamp). Post-fix soaks are
+clean, but `longcap_soak.log` at 12:46 still faulted at read `0x2C`
+(EIP `0098D98B`) — confirm which binary that ran on before declaring victory:
+
+1. `md5sum` the exe referenced by each faulting log's build log
+   (`layout_build.log`, `nullbuf_build.log` timelines) or simply re-run the
+   same long-capture soak configuration on the current binary for ≥ 600 s.
+2. If it faults again on the current binary, symbolize the new EIP against
+   the saved crashing exe; the faulting instruction has historically been
+   `mov 0x20(%eax),%eax` after `cmp $0xfff,%eax` in
+   `CL_GetFrontEndMilestoneLocalizedDesc`. Keep the existing
+   `bo1_milestone_badstat`/provenance traces; add file-based logging
+   (`fopen`/`fprintf`) if console lines are lost at crash time.
+3. If clean across ≥ 2 long soaks, mark the crash **mechanism-fixed,
+   original trigger unreachable** (the MP Combat Record menu that drives it
+   doesn't exist in the SP executable — `MULTIPLAYER` opens `main_main_sp`)
+   and stop carrying it as a blocker. Do NOT add defensive null checks to
+   "make it go away".
+
+### C. Round-number visual verification (last missing HUD item)
+
+Round transition is confirmed by audio events (`mus_zombie_round_over` →
+`mus_zombie_round_start`), but a clean before/after capture of the round
+numeral is still missing.
+
+1. Use `bo1_testclient_round` (registered in
+   `src/game_sp/g_sp_headless_labs.cpp`) to force/advance the round
+   deterministically during a fight run.
+2. Script timed captures around the transition: `xwd -root -silent | ffmpeg`
+   every ~10 s across the round boundary (the earlier `roundcap_*` attempt
+   produced identical frames — check the capture actually hits the transition
+   window; the round-start flash is brief, so 2–5 s spacing is better).
+3. Crop/zoom the round-tally region and confirm the numeral changes (e.g. 1 →
+   2). Attach both frames to the status doc.
+
+### D. Stop writing into the retail install
+
+`mingw-run/main` is a symlink to the Steam folder, so `console_mp.log` (and
+anything else the engine writes under `main/`) lands in the user's game
+directory. Replace with a real directory: copy the retail `main/` contents
+once (or symlink individual read-only files/subdirs and keep writable ones —
+`console_mp.log`, `players/` profile writes — as real files/dirs inside
+`mingw-run/`). Verify a full fight run afterwards (asset paths, profile
+writes, stats) and note it in the status doc.
+
+### E. DXVK hitching (quality of life)
+
+First-encounter shader compilation still causes small hitches.
+
+1. Confirm the DXVK state cache is active and persistent
+   (`dxvk.cache` next to the exe / `DXVK_STATE_CACHE=1`,
+   `dxvk.enableStateCache = True` in `wineprefix/drive_c/users/*/AppData/Roaming/dxvk.conf`).
+2. Do one long fight soak to warm the cache, then a second run and compare
+   hitch frequency (fight trace frame timings or user report on desktop).
+
+### F. Smaller open items
+
+- **GSC `poweron` mod**: still unverified in-game. Load it via the mods path
+  the launcher uses (`mods/` is copied into the run folder by the build) and
+  exercise whatever it toggles; record evidence or mark it untested.
+- **Console text injection** (`xdotool type` via DirectInput) is unreliable;
+  low priority. Alternative: drive the console through the existing test
+  switches or add a small named-pipe/file command hook if a genuinely
+  interactive console is ever needed.
+- **MP front-end playlists** don't populate offline; `devmap` remains the
+  gameplay route. Only chase this if front-end navigation itself becomes a
+  goal (see recent `menu*.png`/`mp*.png` capture work).
+
+### G. Housekeeping (do once, prevents future confusion)
+
+- `/home/k/bo1-linux` has multi-GB strays: `wine_run6.log` (3.1 GB),
+  `wine_seh.log` (3.2 GB), `milestone_fight.log` (177 MB),
+  `milestone_repro.log` (169 MB), plus ~100 one-off `*.log/*.png` probes.
+  Compress or delete the giant logs (keep the ones cited in
+  `LINUX_PORT_STATUS.md`), and move per-experiment artifacts into
+  `experiments/<date>-<name>/` so the tree stays navigable.
+- Keep `LINUX-PORT.md` (build-side notes) and `LINUX_PORT_STATUS.md`
+  (runtime evidence) as the two canonical docs; this file
+  (`NEXT_STEPS.md`) is the task queue — update it as items close.
+
+## 4. Suggested order of work
+
+A (reverb default) → B (milestone confirmation soak, can run unattended while
+doing C) → C (round numeral) → D (retail-dir isolation) → E → F → G anytime.
+
+Each step ends with: build clean, deploy exe, headless runtime evidence
+captured, `LINUX_PORT_STATUS.md` updated, commit on `linux-mingw`.
