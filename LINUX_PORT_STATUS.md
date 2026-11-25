@@ -173,6 +173,23 @@ red tally (`round1_headless.jpg`) and a forced round 6 run
 
 ### 7. cl_milestone.cpp crash (partial fix; still open)
 
+**2026-11-25 correction: this is a physics bug, not a milestone bug.** The
+crash filter prints offsets from the PE base, but `addr2line` needs the full VA
+(base `0x400000`), so the earlier symbolizations were wrong. The real site of
+the `0x2C` fault is
+`axis_aligned_sweep_and_prune::process_active_pair_list()` at
+`phys_broad_phase.cpp:3712`, on `fsub dword ptr [esi+0x20]` with `esi=0x0C`:
+the second broad-phase group's `m_list_bpi_head` is `0x0C`.
+
+Reproduced deterministically by making the test client throw frags
+(`bo1_testclient_fightweapons frag_grenade_zm`, one every 4 s). With
+`sys_smp_allowed 0` it still faults, so it is not a physics-job race.
+`bo1_phys.log` now traces group/bpi create/destroy; the latest run shows the
+group (`0x107751D0`) created and never destroyed, yet its child-head field read
+`0x0C`. Milestone file traces never fired because milestone code is not
+involved. The earlier out-param zeroing, MAP/GAMEMODE routing, and sort clamp
+stay (correct fixes, unrelated).
+
 **Update after `7d13a4e`:** the crash is NOT eliminated. A later normal fight
 soak faulted again on a read at `0x2C`, this time at
 `BO1Zombies.exe+0x58D8CB`, which resolves to
