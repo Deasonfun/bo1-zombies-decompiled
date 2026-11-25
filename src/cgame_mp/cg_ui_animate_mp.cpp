@@ -316,6 +316,15 @@ void __cdecl CG_DisplayMilestoneComplete(int localClientNum)
     v1 = Cmd_Argv(2);
     milestoneTier = atoi(v1);
     milestoneIndex = Cmd_Argv(3);
+    {
+        FILE *tr = fopen("bo1_mile_trace.log", "a");
+        if ( tr )
+        {
+            fprintf(tr, "cg_display tier=\"%s\" idx=\"%s\" scale=\"%s\" statIndex=\"%s\" weapon=\"%s\" sound=\"%s\"\n",
+                    Cmd_Argv(2), Cmd_Argv(3), Cmd_Argv(4), Cmd_Argv(5), Cmd_Argv(6), Cmd_Argv(7));
+            fclose(tr);
+        }
+    }
     v2 = Cmd_Argv(4);
     xpScale = atof(v2);
     v3 = Cmd_Argv(5);

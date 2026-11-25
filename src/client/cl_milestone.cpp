@@ -79,6 +79,15 @@ const char *__cdecl CL_GetMilestoneData(const char *indexName, milestoneTableCol
     if ( !indexName )
         return 0;
     milestoneTableRow = CL_GetMilestoneRowNum((XAssetHeader *)&milestoneTable, 0, indexName, -1, 0, -1, 0);
+    {
+        FILE *tr = fopen("bo1_mile_trace.log", "a");
+        if ( tr )
+        {
+            fprintf(tr, "data idx=\"%s\" col=%d row=%d table=%p\n",
+                    indexName ? indexName : "", (int)column, milestoneTableRow, milestoneTable);
+            fclose(tr);
+        }
+    }
     if ( column == MILESTONE_COLUMN_STATNAME )
         Com_Printf(24, "bo1_milestone_data: idx=\"%s\" row=%d col=%d table=%p\n",
                    indexName, milestoneTableRow, (int)column, milestoneTable);
@@ -973,6 +982,15 @@ char __cdecl CL_GetInGameMilestoneLocalizedDesc(
     char localizedDescString[260]; // [esp+104h] [ebp-108h] BYREF
 
     memset(localizedDescString, 0, 256);
+    {
+        FILE *tr = fopen("bo1_mile_trace.log", "a");
+        if ( tr )
+        {
+            fprintf(tr, "ingame type=%d stat=%p statsIndex=%d tier=%d\n",
+                    (int)milestoneType, statName, statsTableIndex, milestoneTier);
+            fclose(tr);
+        }
+    }
     if ( !outputString
         && !Assert_MyHandler(
                     "C:\\projects_pc\\cod\\codsrc\\src\\client_mp\\cl_milestone.cpp",
