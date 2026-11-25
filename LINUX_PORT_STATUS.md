@@ -54,7 +54,7 @@ The original broad-phase-info fix was therefore necessary but not sufficient.
 ## Outstanding bugs
 
 1. **HUD visual verification:** Quick Revive perk icon confirmed rendering; round transition confirmed by script audio events but a clean before/after round-numeral capture is still outstanding.
-2. **Intermittent `cl_milestone.cpp` access violation.** Partially fixed: `LiveStats_GetChallengeInfo` omitted MAP/GAMEMODE types (uninitialized output pointer), but the `0x2C` fault still reproduces at `CL_GetFrontEndMilestoneLocalizedDesc`/`challenge->name`; see section 7.
+2. **Intermittent `cl_milestone.cpp` access violation.** Mechanism confirmed: `0x58D8CB` loads `challenge->name` from a `challenge` value of `0x0C`; the pre-fix lookup returned success for types 2/3 without writing the out-parameter. Entry zeroing and type routing are in place; the list audit is clean, type 1/7 sort bounds are clamped, and the MP-only menu trigger is unreachable in this SP executable. See section 7.
 3. Radverb/XAudio2 reverb processing remains bypassed
    (`SDXA2RadverbEffect::Process` early-return). Dry audio is unaffected.
    `bo1_reverb_test 1` runs the real DSP: parameters are valid
