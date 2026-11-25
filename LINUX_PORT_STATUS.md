@@ -55,19 +55,11 @@ The original broad-phase-info fix was therefore necessary but not sufficient.
 
 1. **HUD visual verification:** Quick Revive perk icon confirmed rendering; round transition confirmed by script audio events but a clean before/after round-numeral capture is still outstanding.
 2. **Intermittent `cl_milestone.cpp` access violation.** Mechanism confirmed: `0x58D8CB` loads `challenge->name` from a `challenge` value of `0x0C`; the pre-fix lookup returned success for types 2/3 without writing the out-parameter. Entry zeroing and type routing are in place; the list audit is clean, type 1/7 sort bounds are clamped, and the MP-only menu trigger is unreachable in this SP executable. See section 7.
-3. Radverb/XAudio2 reverb processing remains bypassed
-   (`SDXA2RadverbEffect::Process` early-return). Dry audio is unaffected.
-   `bo1_reverb_test 1` runs the real DSP: parameters are valid
-   (`frameRate=48000`, `smoothing=0.5`, `earlySize=lateSize=1.0`, matrix 0),
-   the first Process gets `channelCount=4`/`frameCount=480`, and a null/silent
-   buffer guard is now in place, yet the process still faults with
-   `eax=0x20`, `bad=0x20` even with `cg_drawHUD 0`. That rules out the front-end
-   milestone menu as the trigger. A second thread then faults at
-   `bad=0x0A1D3000` with `esi=0xF00`/`edi=0x780`/`ecx=0x1680`, which looks like
-   corruption of shared audio/actor state. The reported EIP resolves to
-   `SpawnSystem_ClearTimedOutInfluencers` in the current binary and lands
-   mid-instruction, so it is not a reliable instruction pointer; the exact
-   corrupting write is still not isolated. Bypass must stay the default.
+3. Radverb/XAudio2 reverb processing remains bypassed by default
+   (`SDXA2RadverbEffect::Process` early-return) and dry audio is unchanged.
+   The exact DSP fault is now identified and fixed under test: see section 8.
+   `bo1_reverb_test 1` runs the real DSP; keep it off until extended gameplay
+   verification is complete.
 4. The GSC `poweron` mod is still unverified in-game.
 5. DirectInput console text injection via `xdotool type` remains unreliable.
 
@@ -316,6 +308,35 @@ challenge lookup it depends on. A separate corruption of an attachment
 `challenge->name` cannot be ruled out, but the exhaustive attachment probe found
 none. The original in-game path is also exercised only when the server emits a
 `[` milestone command, which the current harness does not generate.
+
+### 8. Radverb DSP (fault identified, fix under test)
+
+Exact fault, reproduced in an isolated harness at
+`/home/k/bo1-linux/rvtest` (links the real `snd_radverb.cpp`, stubs only
+`Assert_MyHandler`/`Com_Printf`/`Com_PrintError`/`I_fclamp`):
+
+- Exception: write access at `0x007B6000`.
+- Instruction: `fstps (%edi,%ecx,1)` at `rvtest+0x236b` in `SND_RvFrame`.
+- Registers: `EDI=0x007B5880`, `ECX=0x00000780`, so the store lands at
+  `out + 0x1E00` — exactly one float past a 4×480 float buffer.
+
+The DSP alone is at fault; no XAPO/game integration is involved in this repro.
+Build results for the same harness and buffers:
+
+- `-O0`: 2000 frame-blocks complete, no fault.
+- `-O1`, `-O2`: same out-of-bounds store faults.
+- `-O2 -fno-strict-aliasing`: still faults.
+- `-O2 -fno-tree-vectorize`: still faults.
+
+So GCC at `-O1`+ miscompiles the decompiled pointer-difference arithmetic in
+`SND_RvFrame`; the write advances one element past the buffer. The fix under
+test pins only that function to `-O0` with
+`__attribute__((optimize("O0")))`, leaving the rest of the engine at `-O2`.
+
+Runtime: isolated harness at `-O2` completes 2000 blocks; an in-game passive
+run ran 150 s and a fight soak ran 410 s with `bo1_reverb_test 1`, both with no
+access violation. `bo1_reverb_test` remains off by default, the dry-audio
+bypass is still in place, and no default behavior changed.
 
 ## Runtime test results
 

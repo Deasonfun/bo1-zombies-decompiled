@@ -309,6 +309,7 @@ void __cdecl SND_RvDelayInit(snd_rv_state *state, unsigned int values)
     }
 }
 
+__attribute__((optimize("O0")))
 void __cdecl SND_RvFrame(
                 snd_rv_params *params,
                 snd_rv_state *state,
