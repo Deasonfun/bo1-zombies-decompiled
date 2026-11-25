@@ -9,6 +9,16 @@
 #include <tl/tl_system.h>
 #include "phys_collision_multithreaded.h"
 
+void BP_Trace(const char *what, const void *ptr, unsigned int a, unsigned int b)
+{
+    FILE *f = fopen("bo1_phys.log", "a");
+    if ( f )
+    {
+        fprintf(f, "%s ptr=%p a=%u b=%u\n", what, ptr, a, b);
+        fclose(f);
+    }
+}
+
 
 
 broad_phase_memory *G_BPM;
@@ -1856,6 +1866,7 @@ void    do_initial_tunnel_test(
 
 void __cdecl destroy_broad_phase_info(broad_phase_info *bpi)
 {
+    BP_Trace("destroy_bpi", bpi, bpi ? (unsigned int)bpi->m_flags : 0, 0);
     environment_collision_list_remove(bpi);
     g_axis_aligned_sweep_and_prune->destroy_sap_node(bpi);
 
@@ -1902,6 +1913,7 @@ void __cdecl destroy_broad_phase_info_list(broad_phase_info *list_bpi)
             if ( v1->m_sap_node && _tlAssert("source/phys_broad_phase.cpp", 131, "bpi->m_sap_node == NULL", "") )
                 __debugbreak();
             m_list_bpb_next = (broad_phase_info *)v1->m_list_bpb_next;
+            BP_Trace("list_destroy_bpi", v1, (unsigned int)v1->m_flags, (unsigned int)m_list_bpb_next);
             using TI = phys_free_list<broad_phase_info>::T_internal;
             static_assert(sizeof(TI) == 0x90, "size mismatch");
             static_assert(offsetof(TI, m_data) == 0x10, "storage offset mismatch");
@@ -2034,6 +2046,7 @@ broad_phase_group *__cdecl create_broad_phase_group()
         p_g_list_broad_phase_group->m_dummy_head.m_next_T_internal = v1;
         //phys_free_list<broad_phase_group>::debug_add(p_g_list_broad_phase_group, v1);
         p_g_list_broad_phase_group->debug_add(v1);
+        BP_Trace("create_group", &v2->m_data, 0, 0);
         return &v2->m_data;
     }
     else
@@ -2054,6 +2067,8 @@ void __cdecl destroy_broad_phase_group(broad_phase_group *bpg)
 {
     phys_free_list<broad_phase_group> *p_g_list_broad_phase_group; // edi
 
+    BP_Trace("destroy_group", bpg, bpg ? (unsigned int)bpg->m_list_bpi_head : 0,
+             bpg ? (unsigned int)bpg->m_bpi_count : 0);
     environment_collision_list_remove(bpg);
     //axis_aligned_sweep_and_prune::destroy_sap_node(g_axis_aligned_sweep_and_prune, bpg);
     g_axis_aligned_sweep_and_prune->destroy_sap_node(bpg);

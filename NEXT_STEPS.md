@@ -110,6 +110,45 @@ dry-path record (`3a4c497`).
 
 ### B. Close out the milestone `0x2C` crash (open; new current-binary evidence)
 
+**2026-11-25 correction — the fault is physics, not milestones.** The crash
+filter prints the offset from the PE base (`BO1Zombies.exe+0x58E0FA`), but the
+PE image base is `0x400000`, so `addr2line` must be given the full VA
+(`0x98E0FA`), not the offset. Every earlier symbolization used the offset and
+therefore pointed at `cl_milestone.cpp`; that attribution was wrong.
+
+Reproduced deterministically with the existing grenade harness:
+
+```sh
+bo1_testclient_fightweapons frag_grenade_zm   # throws a frag every 4 s
+```
+
+Fault: exception `0xC0000005`, read at `0x2C`, thread 36 (main), registers
+`esi=0x0000000C edx=0x0000000C ebx=0x10760FE0 ecx=0x10774810`.
+`BO1_HEADLESS CODE` = `D8 66 20` → **`fsub dword ptr [esi+0x20]`**. Symbolized
+against the exact exe: `Z28axis_aligned_sweep_and_prune24process_active_pair_listEv`
+at `src/physics/phys_broad_phase.cpp:3697`:
+
+```cpp
+for (i = (broad_phase_info *)LODWORD(v19[1].m_trace_aabb_min_whace.x); i;
+     i = (broad_phase_info *)i->m_list_bpb_next)
+    v32.x = v17->m_trace_translation.x - i->m_trace_translation.x;
+```
+
+`i` is the child list head of the second broad-phase group (`v19`), and it is
+`0x0C` — a stale/freed small value, so the group's `m_list_bpi_head` is bad or
+`v19` itself is a reused allocation. This fires when a grenade explodes: many
+bodies/ragdolls are destroyed while the SAP pair list still references their
+group. The milestone file traces never fired because the milestone code was
+never involved.
+
+Next: determine whether the destruction races a physics job (test in progress
+with `sys_smp_allowed 0`), or whether group/bpi teardown leaves the SAP pair
+list or `m_list_bpi_head` dangling. Do not add a null check on `i`; fix the
+lifetime/unlink. Keep `bo1_testclient_fightweapons frag_grenade_zm` as the
+deterministic repro.
+
+<details><summary>Earlier milestone notes (symbolization now known wrong)</summary>
+
 Status: the type 2/3 unwritten out-parameter and the type 1/7 sort-bound clamp
 are fixed, but the current binary still faulted twice in default-audio soaks:
 `+0x58DB9B` in `CL_GetInGameMilestoneLocalizedDesc`, `eax=0x10794740`,
@@ -169,6 +208,8 @@ suppressed.
    doesn't exist in the SP executable — `MULTIPLAYER` opens `main_main_sp`)
    and stop carrying it as a blocker. Do NOT add defensive null checks to
    "make it go away".
+
+</details>
 
 </details>
 

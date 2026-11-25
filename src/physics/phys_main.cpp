@@ -550,6 +550,10 @@ broad_phase_info *__cdecl create_broad_phase_info()
         p_g_list_broad_phase_info->m_dummy_head.m_next_T_internal = v1;
         //phys_free_list<broad_phase_info>::debug_add(p_g_list_broad_phase_info, v1);
         p_g_list_broad_phase_info->debug_add(v1);
+        {
+            extern void BP_Trace(const char *, const void *, unsigned int, unsigned int);
+            BP_Trace("create_bpi", &v2->m_data, 0, 0);
+        }
         return &v2->m_data;
     }
     else
