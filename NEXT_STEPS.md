@@ -122,11 +122,20 @@ instruction boundary is confirmed. Do NOT add defensive null checks.
 
 </details>
 
-### C. Round-number visual verification (last missing HUD item)
+### C. Round-number visual verification — DONE (numeral; transition flash still optional)
 
-Round transition is confirmed by audio events (`mus_zombie_round_over` →
-`mus_zombie_round_start`), but a clean before/after capture of the round
-numeral is still missing.
+Headless-client back-buffer captures (`bo1_headless 1`, `bo1_headless_client 1`,
+`bo1_shots "90000"`) show the round tally through the normal HUD pipeline:
+
+- Round 1: one red tally (`round1_headless.jpg`).
+- Forced round 6: `bo1_testclient_round 6` logged
+  `level.round_number 5 -> 6`; the tally shows five marks plus one
+  (`round6_headless.jpg`).
+
+A live round-over/round-start flash capture is still not attached, but the
+numeral itself updates correctly. Original notes below.
+
+<details><summary>Original C notes</summary>
 
 1. Use `bo1_testclient_round` (registered in
    `src/game_sp/g_sp_headless_labs.cpp`) to force/advance the round
@@ -137,6 +146,8 @@ numeral is still missing.
    window; the round-start flash is brief, so 2–5 s spacing is better).
 3. Crop/zoom the round-tally region and confirm the numeral changes (e.g. 1 →
    2). Attach both frames to the status doc.
+
+</details>
 
 ### D. Stop writing into the retail install — DONE
 

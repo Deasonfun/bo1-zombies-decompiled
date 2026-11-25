@@ -53,7 +53,11 @@ The original broad-phase-info fix was therefore necessary but not sufficient.
 
 ## Outstanding bugs
 
-1. **HUD visual verification:** Quick Revive perk icon confirmed rendering; round transition confirmed by script audio events but a clean before/after round-numeral capture is still outstanding.
+1. **HUD:** all elements verified. The round numeral was captured through the
+   headless-client back buffer at round 1 (one tally) and at forced round 6
+   (`bo1_testclient_round 6`, log `level.round_number 5 -> 6`) showing five tally
+   marks plus one; see section 6. A live transition flash capture is still not
+   attached, but the numeral itself updates correctly.
 2. **Intermittent `cl_milestone.cpp` access violation.** Mechanism confirmed: `0x58D8CB` loads `challenge->name` from a `challenge` value of `0x0C`; the pre-fix lookup returned success for types 2/3 without writing the out-parameter. Entry zeroing and type routing are in place; the list audit is clean, type 1/7 sort bounds are clamped, and the MP-only menu trigger is unreachable in this SP executable. See section 7.
 3. Radverb reverb is restored on the default path (function-pinned): the real
    DSP runs by default and `bo1_reverb_bypass 1` restores the old dry path.
@@ -160,9 +164,11 @@ script-created perk HUD element rendering through the normal pipeline.
 
 Round transition: an earlier 430 s fight soak logged
 `mus_zombie_round_over` (233 s) followed by `mus_zombie_round_start` (243 s),
-so the script round transition runs in this build. A clean before/after
-screenshot of the round numeral was not captured; the later capture run hit the
-still-open `cl_milestone.cpp` fault before completing round 1.
+so the script round transition runs in this build. The round numeral itself was
+then verified through headless-client back-buffer captures: round 1 shows one
+red tally (`round1_headless.jpg`) and a forced round 6 run
+(`bo1_testclient_round 6`, log `level.round_number 5 -> 6`) shows five-plus-one
+(`round6_headless.jpg`). A live transition-flash capture is still not attached.
 
 ### 7. cl_milestone.cpp crash (partial fix; still open)
 
