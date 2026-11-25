@@ -369,10 +369,13 @@ void __thiscall SDXA2RadverbEffect::Process(
                 unsigned int frameCount,
                 float *data)
 {
-    // Linux/mingw port: SND_RvFrame walks its delay lines out of bounds here (the write faults land
-    // tens of MB outside g_sd; see LINUX-PORT.md). The effect is in-place, so returning leaves the dry
-    // signal untouched -- sound still plays, it just has no reverb until this is understood.
-    if ( !Dvar_GetBool("bo1_reverb_test") )
+    // Linux/mingw port: the Radverb DSP is the default path. GCC at -O1 and
+    // above miscompiles SND_RvFrame's decompiled pointer-difference arithmetic
+    // and stores one float past the 4x480 scratch buffer (isolated repro in
+    // /home/k/bo1-linux/rvtest: -O0 passes, -O1/-O2 fault at
+    // "fstps (%edi,%ecx,1)"). SND_RvFrame is pinned to -O0 for that reason.
+    // bo1_reverb_bypass 1 restores the old dry path as an escape hatch.
+    if ( Dvar_GetBool("bo1_reverb_bypass") )
     {
         (void)channelCount; (void)frameCount; (void)data;
         return;
@@ -382,8 +385,8 @@ void __thiscall SDXA2RadverbEffect::Process(
         if ( !logged )
         {
             logged = 1;
-            Com_Printf(24, "bo1_reverb: first Process channelCount=%u frameCount=%u data=%p state=%p\n",
-                       channelCount, frameCount, data, &this->state);
+            Com_Printf(24, "bo1_reverb: first Process thread=%u channelCount=%u frameCount=%u data=%p state=%p\n",
+                       (unsigned)GetCurrentThreadId(), channelCount, frameCount, data, &this->state);
         }
     }
 

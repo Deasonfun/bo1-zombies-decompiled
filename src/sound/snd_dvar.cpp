@@ -221,8 +221,8 @@ void __cdecl SND_InitDvar()
                                                      0x80u,
                                                      "attenuation for distance lpf");
     snd_losOcclusion = _Dvar_RegisterBool("snd_losOcclusion", 1, 0x4001u, "occlusion based off of LOS");
-    _Dvar_RegisterBool("bo1_reverb_test", false, 0,
-                       "test: run the Radverb DSP instead of the dry bypass");
+    _Dvar_RegisterBool("bo1_reverb_bypass", false, 0,
+                       "force dry audio (bypass the Radverb DSP)");
     snd_occlusion_attenuation = _Dvar_RegisterFloat(
                                                                 "snd_occlusion_attenuation",
                                                                 -35.0,
