@@ -485,6 +485,30 @@ void __cdecl CG_Draw2DInternal(int localClientNum)
                         Menu_PaintAll(localClientNum, &cgDC[localClientNum]);
                     }
                     CG_Draw2dHudElems(localClientNum, 1);
+                    if ( drawHud && zombiemode && zombiemode->current.enabled )
+                    {
+                        cg_s *cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+                        const playerState_s *ps = &cgameGlob->predictedPlayerState;
+                        Font_s *fontBig = UI_GetFontHandle(&scrPlaceView[localClientNum], 2, 0.55f);
+                        Font_s *fontSmall = UI_GetFontHandle(&scrPlaceView[localClientNum], 1, 0.55f);
+                        float white[4] = { 0.74f, 0.84f, 0.86f, 1.0f };
+                        char buf[64];
+                        if ( fontBig && ps->weapon )
+                        {
+                            Com_sprintf(buf, sizeof(buf), "%d", BG_GetAmmoInClip(ps, ps->weapon));
+                            CL_DrawTextPhysicalWithEffects(buf, 0x7FFFFFFF, fontBig,
+                                                           1160.0f, 700.0f, 1.0f, 1.0f, 1.0f,
+                                                           white, 3, white, 0, 0, 0, 0, 0, 0);
+                        }
+                        if ( fontSmall )
+                        {
+                            int points = cgameGlob->bgs.clientinfo[cgameGlob->clientNum].score.score;
+                            Com_sprintf(buf, sizeof(buf), "%d", points);
+                            CL_DrawTextPhysicalWithEffects(buf, 0x7FFFFFFF, fontSmall,
+                                                           40.0f, 690.0f, 1.0f, 1.0f, 1.0f,
+                                                           white, 3, white, 0, 0, 0, 0, 0, 0);
+                        }
+                    }
                 }
                 CG_DrawGenericOverlay(1, localClientNum);
                 if ( zombiemode && zombiemode->current.enabled )

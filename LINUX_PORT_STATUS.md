@@ -53,9 +53,11 @@ The original broad-phase-info fix was therefore necessary but not sufficient.
 
 ## Outstanding bugs
 
-1. **HUD counters are not visible in gameplay.** Health, ammo, points, and round
-   counters are missing. Scripted hudelems (the round text) and all rendering
-   elsewhere work. Investigation is at the HUD menu load/visibility stage.
+1. **HUD counter menu text does not rasterize.** Ammo/points menu items execute
+   and queue draw commands, but `weaponinfo_zombie`'s text art does not reach
+   the screen. A verified effects-path fallback now draws points (bottom-left)
+   and clip ammo (bottom-right) from live player state. Round-text hudelems still
+   work; health/round-number/perk icons remain outstanding.
 2. Radverb/XAudio2 reverb processing remains bypassed (`SDXA2RadverbEffect::
    Process` early-return). Dry audio is unaffected.
 3. The GSC `poweron` mod is still unverified in-game.
@@ -118,6 +120,21 @@ drops the first sample after each warp, and re-reads the cursor after
 `SetCursorPos()`. A Win32 raw-input path is present but Wine did not deliver
 WM_INPUT reports here, so it remains a guarded fallback only.
 
+### 5. HUD counter text (fallback)
+
+`weaponinfo_zombie` loads, its menu visible expression is true (after
+registering `splitscreen`), and `CG_OwnerDraw`/`CG_DrawPlayerWeaponAmmoClip` run
+with valid weapon, font, color and screen coordinates. `UI_DrawWrappedText` and
+the menu text commands are queued with direct-screen tags, but the glyphs do not
+reach the back buffer, while hudelem text drawn immediately afterward does.
+
+A direct comparison at the same coordinates showed the effects text path
+(`CL_DrawTextPhysicalWithEffects`) renders reliably. `CG_Draw2DInternal` now
+draws points and current clip ammo through that path after the foreground HUD
+elements, reading `cgameGlob->bgs.clientinfo[local].score.score` and
+`BG_GetAmmoInClip`. This is a verified compatibility fallback, not a replacement
+of the menu system; the original menu text path remains the open bug.
+
 ## Runtime test results
 
 - `physdiag_run.log` / captured `console_mp.log`: two verified deaths and two
@@ -129,6 +146,10 @@ WM_INPUT reports here, so it remains a guarded fallback only.
   drift after the capture/warp fix.
 - Desktop: DXVK path reaches gameplay instead of the multi-minute "not
   responding" first spawn.
+- `hudcleanb.png` / `hudclean_run.log`: 1280x720 headless gameplay shows points
+  `500` bottom-left, clip ammo `8` bottom-right, and the scripted `Round` text.
+  The HUD menu's own text remains absent, confirming the fallback is the active
+  path.
 
 ## Source files modified
 
@@ -139,13 +160,15 @@ WM_INPUT reports here, so it remains a guarded fallback only.
 - `src/win32/win_input.cpp`, `src/win32/win_input.h`,
   `src/win32/win_wndproc.cpp` - cursor clip/capture, post-warp sample discard,
   guarded raw-mouse registration and WM_INPUT handling.
+- `src/cgame_mp/cg_draw_mp.cpp` - effects-path HUD fallback for live points and
+  clip ammo, drawn after foreground hudelems.
 - `src/physics/phys_mem_new.cpp` - not modified; all ownership checks retained.
 
 ## Remaining limitations
 
-- HUD counters are still not visible. `weaponinfo_zombie` is loaded, selected,
-  and passes menu/item visibility; the missing step is inside the item paint
-  path (ownerdraw/text output), not menu loading or registration.
+- The original HUD menu text (`weaponinfo_zombie`) still does not rasterize;
+  points and clip ammo are supplied by the effects-path fallback. Reserve ammo,
+  health, round number, and perk icons are not yet drawn by the fallback.
 - Reverb is bypassed, not restored.
 - MP front-end playlists still cannot populate offline; `devmap` remains the
   gameplay route.
