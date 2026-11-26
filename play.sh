@@ -45,5 +45,4 @@ exec wine "$EXE" \
     +set r_displayRefresh "60 Hz" \
     +set vid_xpos "$POSX" \
     +set vid_ypos "$POSY" \
-    "$@" \
-    +devmap zombie_theater >"$LOG" 2>&1
+    "$@" >"$LOG" 2>&1
