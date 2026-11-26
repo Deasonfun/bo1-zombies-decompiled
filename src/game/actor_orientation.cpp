@@ -248,10 +248,18 @@ static void Actor_UpdateBodyAngle_SP(actor_s *self)
     current = self->ent->r.currentAngles[1];
     turns = (self->fDesiredBodyYaw - current) * 0.0027777778f;
     delta = (turns - Actor_FloorTurns_SP(turns + 0.5f)) * 360.0f;
-    if ( delta == 0.0f && self->bNotifyTurnDone )
+    // A desired yaw the float32 normalizer cannot reach leaves delta at a tiny
+    // non-zero value forever; the script then waits out tear_into_building's
+    // 1 s timeout and can fail to enter the window. Treat sub-0.01-degree as
+    // arrived, snap, and notify.
+    if ( fabsf(delta) <= 0.01f && self->bNotifyTurnDone )
     {
-        Scr_Notify(self->ent, scr_const.orientdone, 0);
+        fYaw = self->fDesiredBodyYaw;
         self->bNotifyTurnDone = 0;
+        Actor_SetBodyAngle(self, fYaw);
+        Scr_Notify(self->ent, scr_const.orientdone, 0);
+        self->yawVeloc = 0.0f;
+        return;
     }
     // (ai_showPaths > 1 only builds a debug direction in SP 0x005bd300; nothing is drawn or stored)
     fYawVeloc = 0.0f;
