@@ -552,6 +552,21 @@ void __cdecl CL_GamepadResetMenuScrollTime(int localClientNum, int key, int down
     }
 }
 
+// Menus navigate on the keyboard keycodes (K_UPARROW 154..157), not the raw
+// gamepad DPAD codes (20..23); forward the translated key while UI is active.
+static int CL_GamepadMenuKey(int key)
+{
+    switch ( key )
+    {
+        case 20: return 154; // DPAD_UP    -> K_UPARROW
+        case 21: return 155; // DPAD_DOWN  -> K_DOWNARROW
+        case 22: return 156; // DPAD_LEFT  -> K_LEFTARROW
+        case 23: return 157; // DPAD_RIGHT -> K_RIGHTARROW
+        case 14: return 27;  // BUTTON_START -> K_ESCAPE (toggle menu closed)
+        default: return key;
+    }
+}
+
 void __cdecl CL_GamepadButtonEvent(
                 int localClientNum,
                 int controllerIndex,
@@ -792,7 +807,7 @@ void __cdecl CL_GamepadButtonEvent(
                                     else if ( cls.uiStarted && !i )
                                     {
                                         //BLOPS_NULLSUB();
-                                        UI_KeyEvent(localClientNum, key, v15);
+                                        UI_KeyEvent(localClientNum, CL_GamepadMenuKey(key), v15);
                                     }
                                 }
                                 else
@@ -811,7 +826,7 @@ void __cdecl CL_GamepadButtonEvent(
                                         Cbuf_AddText(localClientNum, cmd);
                                     }
                                     if ( (LocalClientUIGlobals->keyCatchers & 0x10) != 0 && cls.uiStarted && !i )
-                                        UI_KeyEvent(localClientNum, key, 0);
+                                        UI_KeyEvent(localClientNum, CL_GamepadMenuKey(key), 0);
                                     if ( i == 1 )
                                         return;
                                 }
