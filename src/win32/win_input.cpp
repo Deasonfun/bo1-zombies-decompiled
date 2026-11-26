@@ -9,6 +9,7 @@
 #include <gfx_d3d/rb_backend.h>
 #include "win_shared.h"
 #include <client_mp/cl_input_mp.h>
+#include <client/cl_keys.h>
 
 GamePadButton buttonList[32] =
 {
@@ -313,6 +314,22 @@ void IN_GamepadsMove()
             ry = (int)(GPad_GetStick(controllerIndex, GPAD_RY) * 65535.0);
             leftTrig = (int)(GPad_GetButton(controllerIndex, GPAD_L_TRIG) * 65535.0);
             rightTrig = (int)(GPad_GetButton(controllerIndex, GPAD_R_TRIG) * 65535.0);
+            // Right stick turns the view/cursor while a menu is focused; the
+            // front-end 3D menus take this through CL_MouseEvent's mouse path.
+            if ( Key_IsCatcherActive(0, 0x10) )
+            {
+                int menuDx = 0, menuDy = 0;
+                if ( rx > 4000 )
+                    menuDx = rx / 4096;
+                else if ( rx < -4000 )
+                    menuDx = rx / 4096;
+                if ( ry > 4000 )
+                    menuDy = -(ry / 4096);
+                else if ( ry < -4000 )
+                    menuDy = -(ry / 4096);
+                if ( menuDx || menuDy )
+                    CL_MouseEvent(0, 0, menuDx, menuDy);
+            }
             CL_GamepadEvent(controllerIndex, 0, rx);
             CL_GamepadEvent(controllerIndex, 1u, ry);
             CL_GamepadEvent(controllerIndex, 2u, lx);
