@@ -467,6 +467,7 @@ double __cdecl CL_GamepadAxisValue(int localClientNum, unsigned int virtualAxis)
 {
     const GpadAxesGlob *gaGlob; // [esp+0h] [ebp-14h]
     float axisDeflection; // [esp+4h] [ebp-10h]
+    float radial;
     GamepadPhysicalAxis otherSameStickAxis; // [esp+8h] [ebp-Ch]
     float otherAxisDeflection; // [esp+Ch] [ebp-8h]
     GamepadPhysicalAxis physicalAxis; // [esp+10h] [ebp-4h]
@@ -500,8 +501,13 @@ double __cdecl CL_GamepadAxisValue(int localClientNum, unsigned int virtualAxis)
                 otherAxisDeflection = 0.0f;
             else
                 otherAxisDeflection = (float)gaGlob->axesValues[otherSameStickAxis] * 0.000015259022;
-            axisDeflection = sqrtf((float)(axisDeflection * axisDeflection) + (float)(otherAxisDeflection * otherAxisDeflection))
-                                         * axisDeflection;
+            // The stick is already scaled to +-1 per axis, so a diagonal
+            // corner has radial magnitude sqrt(2); multiplying that by the
+            // axis again exceeded the +-1 contract and tripped the assert.
+            radial = sqrtf((float)(axisDeflection * axisDeflection) + (float)(otherAxisDeflection * otherAxisDeflection));
+            if ( radial > 1.0f )
+                radial = 1.0f;
+            axisDeflection = radial * axisDeflection;
         }
     }
     if ( fabs(axisDeflection) < 0.0

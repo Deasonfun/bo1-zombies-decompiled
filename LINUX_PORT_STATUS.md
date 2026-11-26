@@ -265,6 +265,13 @@ records this (and now entry-vs-current flags); the following 900 s soak was
 clean, so it is intermittent. Do not suppress it; next capture should show
 whether the sync flags change during the update or the wrap branch is skipped.
 
+A separate desktop assert was fixed: `cl_gamepad.cpp:744`
+(`I_fabs(axisDeflection) <= 1.0f`) fired with a controller. `IN_GamepadsMove`
+scales each stick to +-65535, so `CL_GamepadGetAxis` sees +-1; the SQUARED
+response computed `sqrt(x^2+y^2) * x`, which reaches 1.414 at a diagonal
+corner. The radial magnitude is now clamped to 1 before applying the response,
+preserving direction and the +-1 contract.
+
 List audit (capacities from `live_stats.cpp`):
 
 - `s_sortedGlobalChallengeList[50]` — 11 entries built by the lifetime probe;
