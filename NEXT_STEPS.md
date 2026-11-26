@@ -324,11 +324,14 @@ project's center of gravity should shift from "prove subsystems work" to
 Everything so far was proven by test clients, not a player. Deliverable: a
 person sits down and plays Kino der Toten on the desktop.
 
-- `play.sh`: desktop launch (correct `DISPLAY`/`XAUTHORITY`, `r_mode` from
-  the profile, DXVK overrides, zero test dvars) so playing doesn't require
-  remembering a 15-flag wine command.
-- Settings persistence: confirm video/audio/controls written under `players/`
-  survive restarts (the profile dir is now local — verify writes land there).
+- `play.sh`: DONE (`905c08a`). Desktop launch with correct
+  `DISPLAY`/`XAUTHORITY`, DXVK overrides, no test dvars, `BO1_RES`/`BO1_POS`
+  overrides, refuses to start a second instance. Syntax-checked and its
+  already-running guard was exercised; a real desktop session is still the
+  acceptance test.
+- Settings persistence: `mingw-run/players` is now a real local copy (the
+  symlink into the retail install was removed; `config.cfg` was being written
+  there). Verify writes land locally and the retail mtime stays unchanged.
 - Desktop behaviors the harness never exercised: alt-tab, window move/resize,
   resolution change, ESC menu → resume → quit-to-menu → relaunch into a map.
 - One long human-style session (30+ min, real inputs) as the acceptance test;

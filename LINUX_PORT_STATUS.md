@@ -255,12 +255,15 @@ Process thread (`2940`), and `bo1_mile_trace.log` (file-based logs at
 `CG_DisplayMilestoneComplete`) stayed empty — the in-game milestone entry point
 is not being reached before the fault, so the reported EIP remains unreliable.
 
-A separate long-run failure appeared on a 900 s soak: assert breakpoint
-`0x80000003` for `xanim.cpp:1984`
-(`info->animParent.flags & XANIM_LOOP_SYNC_TIME ? (currentAnimTime < 1.f) :
-(currentAnimTime <= 1.f)`). `bo1_xanim.log` now records `oldTime`, `dtime`,
-computed time, cycle and flags at the assert; the next 900 s soak was clean, so
-it is intermittent as well. Do not suppress it.
+A separate long-run failure appeared on a mixed soak: assert breakpoint
+`0x80000003`. Two related loop-time checks fire: `xanim.cpp:1917`
+(`parts->bLoop ? time < 1 : time <= 1`) and the sync-root check at
+`xanim.cpp:1984` (`flags & XANIM_LOOP_SYNC_TIME ? currentAnimTime < 1 :
+<= 1`). The captured value was `oldTime=0.994285703 dtime=0.00571428565
+time=1 cycle=0 flags=0x5` — an exact 1.0 landing, not NaN. `bo1_xanim.log`
+records this (and now entry-vs-current flags); the following 900 s soak was
+clean, so it is intermittent. Do not suppress it; next capture should show
+whether the sync flags change during the update or the wrap branch is skipped.
 
 List audit (capacities from `live_stats.cpp`):
 

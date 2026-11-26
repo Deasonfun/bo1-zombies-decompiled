@@ -1905,6 +1905,16 @@ void __cdecl XAnimUpdateTimeAndNotetrackLeaf(
                 v7 = state->currentAnimTime <= 1.0;
             if ( !v7 )
             {
+                {
+                    FILE *xa = fopen("bo1_xanim.log", "a");
+                    if ( xa )
+                    {
+                        fprintf(xa, "LOOP OOB idx=%d time=%.9g dtime=%.9g cur=%.9g bLoop=%d cycle=%d\n",
+                                infoIndex, time, dtimea, state->currentAnimTime,
+                                (int)parts->bLoop, cycleCount);
+                        fclose(xa);
+                    }
+                }
                 v6 = va("time: %f, parts->bLoop: %d", state->currentAnimTime, parts->bLoop);
                 if ( !Assert_MyHandler(
                                 "C:\\projects_pc\\cod\\codsrc\\src\\xanim\\xanim.cpp",
@@ -2265,9 +2275,11 @@ void __cdecl XAnimUpdateTimeAndNotetrackSyncSubTree(
     float time; // [esp+40h] [ebp-8h]
     __int16 cycleCount; // [esp+44h] [ebp-4h]
     unsigned int infoIndexa; // [esp+54h] [ebp+Ch]
+    unsigned int entryFlags;
 
     info = &g_xAnimInfo[infoIndex];
     state = &info->state;
+    entryFlags = info->animParent.flags;
     if ( (info->animParent.flags & 4) == 0
         && !Assert_MyHandler(
                     "C:\\projects_pc\\cod\\codsrc\\src\\xanim\\xanim.cpp",
@@ -2395,9 +2407,10 @@ void __cdecl XAnimUpdateTimeAndNotetrackSyncSubTree(
                 FILE *xa = fopen("bo1_xanim.log", "a");
                 if ( xa )
                 {
-                    fprintf(xa, "LOOP_SYNC OOB oldTime=%.9g dtime=%.9g time=%.9g cycle=%d flags=0x%x\n",
+                    fprintf(xa, "LOOP_SYNC OOB oldTime=%.9g dtime=%.9g time=%.9g cycle=%d entryFlags=0x%x flags=0x%x timebits=%08x\n",
                             g_xAnimInfo[infoIndex].state.oldTime, dtime, state->currentAnimTime,
-                            cycleCount, info->animParent.flags);
+                            cycleCount, entryFlags, info->animParent.flags,
+                            *(unsigned int *)&state->currentAnimTime);
                     fclose(xa);
                 }
             }

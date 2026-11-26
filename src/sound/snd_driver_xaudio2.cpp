@@ -1000,20 +1000,6 @@ void __cdecl SD_PreUpdate()
     g_sd.masterParams.hiF = master->hiF;
     g_sd.masterParams.hiQ = master->hiQ;
     g_sd.masterParams.eqG = master->eqG;
-    {
-        static int loggedMaster = 0;
-        if ( !loggedMaster )
-        {
-            loggedMaster = 1;
-            FILE *mf = fopen("bo1_audiolvl.log", "a");
-            if ( mf )
-            {
-                fprintf(mf, "masterParams eqG=%.6f lowE=%.6f lowG=%.6f limitE=%.6f limitPG=%.6f\n",
-                        g_sd.masterParams.eqG, master->lowE, master->lowG, master->limitE, master->limitPG);
-                fclose(mf);
-            }
-        }
-    }
     g_sd.masterParams.limitE = master->limitE;
     g_sd.masterParams.limitPG = master->limitPG;
     g_sd.masterParams.limitMG = master->limitMG;
