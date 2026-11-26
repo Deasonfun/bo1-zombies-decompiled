@@ -108,7 +108,18 @@ Isolation switches: `bo1_dsp_off`, `bo1_dsp_mask` (1=radverb, 2=world,
 **A/B control — DONE, DSP exonerated empirically.** See step B for the full
 dry-path record (`3a4c497`).
 
-### B. Close out the milestone `0x2C` crash (open; new current-binary evidence)
+### B. `0x2C` crash — FIXED (broad-phase tail-padding bug)
+
+**Result: fixed and verified.** `broad_phase_group::m_list_bpi_head` sits at
+`0x4C` (MSVC reuses the base tail padding) while `sizeof(broad_phase_base)` is
+`0x50`. The decompiled `v19[1].m_trace_aabb_min_whace.x` indexed a
+`broad_phase_base*`, read `+0x50` = `m_bpi_count`, and used the count (12) as
+the child pointer — hence `fsub [esi+0x20]`, `esi=0x0C`, on grenade explosions.
+Both group walks now use `((broad_phase_group *)v)->m_list_bpi_head`, with
+static_asserts pinning the real offsets. Two 420 s grenade soaks
+(`bo1_testclient_fightweapons frag_grenade_zm`) are clean; a third is running.
+The milestone file traces were correct to stay empty — milestone code was not
+involved.
 
 **2026-11-25 correction — the fault is physics, not milestones.** The crash
 filter prints the offset from the PE base (`BO1Zombies.exe+0x58E0FA`), but the

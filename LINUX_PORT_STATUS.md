@@ -171,7 +171,7 @@ red tally (`round1_headless.jpg`) and a forced round 6 run
 (`bo1_testclient_round 6`, log `level.round_number 5 -> 6`) shows five-plus-one
 (`round6_headless.jpg`). A live transition-flash capture is still not attached.
 
-### 7. cl_milestone.cpp crash (partial fix; still open)
+### 7. `0x2C` crash — fixed (broad-phase tail-padding bug)
 
 **2026-11-25 correction: this is a physics bug, not a milestone bug.** The
 crash filter prints offsets from the PE base, but `addr2line` needs the full VA
@@ -196,8 +196,8 @@ while `sizeof(broad_phase_base)` is `0x50`. The decompiled
 fix uses the typed field, `((broad_phase_group *)v19)->m_list_bpi_head`, in
 both the BPI/BPG and BPG/BPG walks, with compile-time asserts pinning the
 real offsets (`head 0x4C`, `count 0x50`, `flags 0x30`, `next 0x34`).
-Validation: grenade soak 420 s clean on the fixed binary (see below); a
-second soak is running. Milestone file traces never fired because milestone
+Validation: two consecutive 420 s grenade soaks are clean on the fixed
+binary (a third is running). Milestone file traces never fired because milestone
 code was not involved; earlier out-param zeroing, MAP/GAMEMODE routing and
 sort clamp stay (correct, unrelated).
 
