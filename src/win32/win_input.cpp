@@ -325,10 +325,8 @@ void IN_GamepadsMove()
                     menuDx = rx / 32768;
                 else if ( rx < -12000 )
                     menuDx = rx / 32768;
-                if ( ry > 12000 )
-                    menuDy = -(ry / 32768);
-                else if ( ry < -12000 )
-                    menuDy = -(ry / 32768);
+                // Vertical is omitted for now: the front-end camera can pitch
+                // far enough to enter the character model.
                 if ( menuDx || menuDy )
                     CL_MouseEvent(0, 0, menuDx, menuDy);
             }
