@@ -186,9 +186,20 @@ Reproduced deterministically by making the test client throw frags
 `sys_smp_allowed 0` it still faults, so it is not a physics-job race.
 `bo1_phys.log` now traces group/bpi create/destroy; the latest run shows the
 group (`0x107751D0`) created and never destroyed, yet its child-head field read
-`0x0C`. Milestone file traces never fired because milestone code is not
-involved. The earlier out-param zeroing, MAP/GAMEMODE routing, and sort clamp
-stay (correct fixes, unrelated).
+`0x0C` — which is exactly the group's `m_bpi_count`.
+
+**Root cause: tail-padding used as an array stride.** `broad_phase_group`
+places `m_list_bpi_head` at `0x4C` (MSVC reuses the base's tail padding),
+while `sizeof(broad_phase_base)` is `0x50`. The decompiled
+`v19[1].m_trace_aabb_min_whace.x` indexes a `broad_phase_base*`, so it reads
+`+0x50` = `m_bpi_count` and treats the count (12) as the child pointer. The
+fix uses the typed field, `((broad_phase_group *)v19)->m_list_bpi_head`, in
+both the BPI/BPG and BPG/BPG walks, with compile-time asserts pinning the
+real offsets (`head 0x4C`, `count 0x50`, `flags 0x30`, `next 0x34`).
+Validation: grenade soak 420 s clean on the fixed binary (see below); a
+second soak is running. Milestone file traces never fired because milestone
+code was not involved; earlier out-param zeroing, MAP/GAMEMODE routing and
+sort clamp stay (correct, unrelated).
 
 **Update after `7d13a4e`:** the crash is NOT eliminated. A later normal fight
 soak faulted again on a read at `0x2C`, this time at

@@ -9,6 +9,16 @@
 #include <tl/tl_system.h>
 #include "phys_collision_multithreaded.h"
 
+static_assert(sizeof(broad_phase_base) == 0x50, "broad_phase_base layout");
+// MSVC reuses the base tail padding: the group head is at 0x4C although
+// sizeof(broad_phase_base) is 0x50. Indexing a broad_phase_base* by [1]
+// therefore skips the head and reads m_bpi_count (observed as 0x0C).
+static_assert(sizeof(broad_phase_base) == 0x50, "base size");
+static_assert(offsetof(broad_phase_group, m_list_bpi_head) == 0x4C, "group head offset");
+static_assert(offsetof(broad_phase_group, m_bpi_count) == 0x50, "group count offset");
+static_assert(offsetof(broad_phase_info, m_flags) == 0x30, "bpi flags offset");
+static_assert(offsetof(broad_phase_info, m_list_bpb_next) == 0x34, "bpi next offset");
+
 void BP_Trace(const char *what, const void *ptr, unsigned int a, unsigned int b)
 {
     FILE *f = fopen("bo1_phys.log", "a");
@@ -3705,7 +3715,20 @@ void    axis_aligned_sweep_and_prune::process_active_pair_list()
                     &v19->m_trace_aabb_max_whace,
                     &hit_time))
                 {
-                    for (i = (broad_phase_info *)LODWORD(v19[1].m_trace_aabb_min_whace.x);
+                    {
+                        static unsigned int lastPairLog = 0;
+                        unsigned int now = GetTickCount();
+                        if ( now - lastPairLog > 1000 )
+                        {
+                            lastPairLog = now;
+                            broad_phase_group *dbgBpg = (broad_phase_group *)v19;
+                            BP_Trace("pair_bpg", v19, (unsigned int)dbgBpg->m_list_bpi_head,
+                                     (unsigned int)dbgBpg->m_bpi_count);
+                            BP_Trace("pair_pair", v17, (unsigned int)v18,
+                                     (unsigned int)v18->m_bpb);
+                        }
+                    }
+                    for (i = ((broad_phase_group *)v19)->m_list_bpi_head;
                         i;
                         i = (broad_phase_info *)i->m_list_bpb_next)
                     {
@@ -3788,7 +3811,7 @@ void    axis_aligned_sweep_and_prune::process_active_pair_list()
                 {
                     __debugbreak();
                 }
-                for (j = (broad_phase_info *)LODWORD(v26[1].m_trace_aabb_min_whace.x);
+                for (j = ((broad_phase_group *)v26)->m_list_bpi_head;
                     j;
                     j = (broad_phase_info *)j->m_list_bpb_next)
                 {
