@@ -285,6 +285,28 @@ static void Actor_UpdateBodyAngle_SP(actor_s *self)
     }
     Actor_SetBodyAngle(self, fYaw);
     self->yawVeloc = fYawVeloc;
+    {
+        static int lastYawLog = -100000;
+        if ( level.time - lastYawLog >= 1000 )
+        {
+            lastYawLog = level.time;
+            const float vx = self->Physics.vVelocity[0];
+            const float vy = self->Physics.vVelocity[1];
+            const float spd = sqrtf(vx * vx + vy * vy);
+            float vyaw = spd > 1.0f ? atan2f(vy, vx) * 57.29578f : 0.0f;
+            FILE *yf = fopen("bo1_actor_yaw.log", "a");
+            if ( yf )
+            {
+                fprintf(yf, "t=%d ent=%d cur=%.1f des=%.1f spd=%.1f vyaw=%.1f codeMode=%d scriptMode=%d animMode=%d hasPath=%d moveMode=%d wish=(%.1f,%.1f)\n",
+                        level.time, self->ent->s.number, self->ent->r.currentAngles[1],
+                        self->fDesiredBodyYaw, spd, vyaw,
+                        (int)self->CodeOrient.eMode, (int)self->ScriptOrient.eMode,
+                        (int)self->eAnimMode, (int)Actor_HasPath(self), (int)self->moveMode,
+                        self->Physics.vWishDelta[0], self->Physics.vWishDelta[1]);
+                fclose(yf);
+            }
+        }
+    }
 }
 
 void __fastcall Actor_UpdateBodyAngle(actor_s *self)
@@ -368,6 +390,23 @@ void __fastcall Actor_FaceVector(ai_orient_t *pOrient, const float *v)
     }
     vectoangles(v, vAngle);
     Actor_SetDesiredAngles(pOrient, vAngle[0], vAngle[1]);
+    // vectoangles already returns 0..360; the SP normalizer was storing 0/360
+    // here, leaving every zombie's body yaw pinned north.
+    pOrient->fDesiredBodyYaw = vAngle[1];
+    {
+        static int lastFaceLog = -100000;
+        if ( level.time - lastFaceLog >= 1000 )
+        {
+            lastFaceLog = level.time;
+            FILE *ff = fopen("bo1_actor_yaw.log", "a");
+            if ( ff )
+            {
+                fprintf(ff, "faceVector v=(%.2f,%.2f) yaw=%.1f mode=%d ->des=%.1f\n",
+                        v[0], v[1], vAngle[1], (int)pOrient->eMode, pOrient->fDesiredBodyYaw);
+                fclose(ff);
+            }
+        }
+    }
 }
 
 void __fastcall Actor_SetAnglesToLikelyEnemyPath(actor_s *self)
