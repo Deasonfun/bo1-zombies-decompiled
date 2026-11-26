@@ -28,23 +28,21 @@ const float ACTOR_SP_TURN_RATE = 220.0f;
 // differ from KB's double-intermediate AngleNormalize360 in the last bit, and orientdone depends on an exact 0.
 static float Actor_FloorTurns_SP(float x)
 {
-    const float magic = signbit(x) ? -8388608.0f : 8388608.0f;
-    const float sum = x + magic;
-    float rounded = sum - magic;
-    if ( 0.0f < rounded - x )
-        rounded = rounded - 1.0f;
-    return rounded;
+    // The old magic-number floor (x + 2^23) - 2^23 was folded away by the
+    // optimizer, so normalization collapsed every angle to 0/360. Use a real
+    // floor; the result is identical to the intended SSE sequence.
+    return floorf(x);
 }
 
 // zombies: AngleNormalize360 as the SP exe computes it (SP 0x0047fae0): MULSS by float32(1/360), floor, * 360,
 // subtract 360 once. Used by the SP orientation setters (0x004fe050, 0x005799a0, 0x0043b7d0).
 static float AngleNormalize360_SP(float angle)
 {
-    const float turns = angle * 0.0027777778f;
-    const float yaw = (turns - Actor_FloorTurns_SP(turns)) * 360.0f;
-    const float reduced = yaw - 360.0f;
-    if ( 0.0f <= reduced )
-        return reduced;
+    float yaw = (angle * 0.0027777778f - Actor_FloorTurns_SP(angle * 0.0027777778f)) * 360.0f;
+    if ( yaw < 0.0f )
+        yaw += 360.0f;
+    if ( yaw >= 360.0f )
+        yaw -= 360.0f;
     return yaw;
 }
 
@@ -285,28 +283,6 @@ static void Actor_UpdateBodyAngle_SP(actor_s *self)
     }
     Actor_SetBodyAngle(self, fYaw);
     self->yawVeloc = fYawVeloc;
-    {
-        static int lastYawLog = -100000;
-        if ( level.time - lastYawLog >= 1000 )
-        {
-            lastYawLog = level.time;
-            const float vx = self->Physics.vVelocity[0];
-            const float vy = self->Physics.vVelocity[1];
-            const float spd = sqrtf(vx * vx + vy * vy);
-            float vyaw = spd > 1.0f ? atan2f(vy, vx) * 57.29578f : 0.0f;
-            FILE *yf = fopen("bo1_actor_yaw.log", "a");
-            if ( yf )
-            {
-                fprintf(yf, "t=%d ent=%d cur=%.1f des=%.1f spd=%.1f vyaw=%.1f codeMode=%d scriptMode=%d animMode=%d hasPath=%d moveMode=%d wish=(%.1f,%.1f)\n",
-                        level.time, self->ent->s.number, self->ent->r.currentAngles[1],
-                        self->fDesiredBodyYaw, spd, vyaw,
-                        (int)self->CodeOrient.eMode, (int)self->ScriptOrient.eMode,
-                        (int)self->eAnimMode, (int)Actor_HasPath(self), (int)self->moveMode,
-                        self->Physics.vWishDelta[0], self->Physics.vWishDelta[1]);
-                fclose(yf);
-            }
-        }
-    }
 }
 
 void __fastcall Actor_UpdateBodyAngle(actor_s *self)
@@ -390,23 +366,6 @@ void __fastcall Actor_FaceVector(ai_orient_t *pOrient, const float *v)
     }
     vectoangles(v, vAngle);
     Actor_SetDesiredAngles(pOrient, vAngle[0], vAngle[1]);
-    // vectoangles already returns 0..360; the SP normalizer was storing 0/360
-    // here, leaving every zombie's body yaw pinned north.
-    pOrient->fDesiredBodyYaw = vAngle[1];
-    {
-        static int lastFaceLog = -100000;
-        if ( level.time - lastFaceLog >= 1000 )
-        {
-            lastFaceLog = level.time;
-            FILE *ff = fopen("bo1_actor_yaw.log", "a");
-            if ( ff )
-            {
-                fprintf(ff, "faceVector v=(%.2f,%.2f) yaw=%.1f mode=%d ->des=%.1f\n",
-                        v[0], v[1], vAngle[1], (int)pOrient->eMode, pOrient->fDesiredBodyYaw);
-                fclose(ff);
-            }
-        }
-    }
 }
 
 void __fastcall Actor_SetAnglesToLikelyEnemyPath(actor_s *self)

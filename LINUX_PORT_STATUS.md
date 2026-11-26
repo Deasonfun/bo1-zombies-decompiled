@@ -272,6 +272,15 @@ response computed `sqrt(x^2+y^2) * x`, which reaches 1.414 at a diagonal
 corner. The radial magnitude is now clamped to 1 before applying the response,
 preserving direction and the +-1 contract.
 
+Zombie body orientation was also fixed. `Actor_FloorTurns_SP` used the
+magic-number floor `(x + 2^23) - 2^23`, which the optimizer folded away, so
+`AngleNormalize360_SP` collapsed every body yaw to 0/360. Every zombie faced
+north while moving in other directions (the "walking backwards" report) and
+window turns never satisfied the scripts. Replaced with `floorf` and a normal
+0-360 wrap. Verified in the yaw trace: desired and current yaw now track the
+velocity heading (e.g. cur=des=228.6 for vyaw=-131.4). The turn-notify
+tolerance from `b268e4d` stays.
+
 List audit (capacities from `live_stats.cpp`):
 
 - `s_sortedGlobalChallengeList[50]` — 11 entries built by the lifetime probe;
