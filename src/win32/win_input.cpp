@@ -319,14 +319,16 @@ void IN_GamepadsMove()
             if ( Key_IsCatcherActive(0, 0x10) )
             {
                 int menuDx = 0, menuDy = 0;
-                if ( rx > 4000 )
-                    menuDx = rx / 4096;
-                else if ( rx < -4000 )
-                    menuDx = rx / 4096;
-                if ( ry > 4000 )
-                    menuDy = -(ry / 4096);
-                else if ( ry < -4000 )
-                    menuDy = -(ry / 4096);
+                // The front-end camera has a much smaller travel range than the
+                // in-game view; a large delta walks it into the character.
+                if ( rx > 12000 )
+                    menuDx = rx / 32768;
+                else if ( rx < -12000 )
+                    menuDx = rx / 32768;
+                if ( ry > 12000 )
+                    menuDy = -(ry / 32768);
+                else if ( ry < -12000 )
+                    menuDy = -(ry / 32768);
                 if ( menuDx || menuDy )
                     CL_MouseEvent(0, 0, menuDx, menuDy);
             }
